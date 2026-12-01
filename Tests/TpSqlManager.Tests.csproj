@@ -1,0 +1,5 @@
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFrameworkVersion>v4.8</TargetFrameworkVersion><AssemblyName>TpSqlManager.Tests</AssemblyName><OutputPath>bin\</OutputPath><LangVersion>7.3</LangVersion><PlatformTarget>AnyCPU</PlatformTarget></PropertyGroup>
+  <ItemGroup><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Drawing"/><Reference Include="System.Windows.Forms"/><ProjectReference Include="..\TpSqlManager.csproj"><Project>{52F09AE1-07A2-4A31-B0BA-4B37622936FA}</Project><Name>TpSqlManager</Name></ProjectReference><Compile Include="TestRunner.cs"/></ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
