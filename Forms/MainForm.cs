@@ -30,16 +30,21 @@ namespace TpSqlManager.Forms
             testButton.Click += async (s, e) => await ConnectAsync(true);
             disconnectButton.Click += (s, e) => Disconnect();
             refreshButton.Click += async (s, e) => await RefreshAsync();
-            explorer.BeforeExpand += async (s, e) => await ExpandDatabaseAsync(e.Node);
+            explorer.BeforeExpand += async (s, e) => await ExpandNodeAsync(e.Node);
             explorer.AfterSelect += (s, e) =>
             {
                 var node = e.Node;
                 while (node != null && !(node.Tag is DatabaseInfo)) node = node.Parent;
                 if (node != null) databaseBox.SelectedItem = (DatabaseInfo)node.Tag;
             };
-            databaseBox.SelectedIndexChanged += (s, e) => databaseStatus.Text = "Veritabanı: " + (databaseBox.SelectedItem == null ? "—" : databaseBox.SelectedItem.ToString());
+            databaseBox.SelectedIndexChanged += (s, e) => DatabaseSelectionChanged();
             Shown += async (s, e) => await DiscoverAsync();
-            FormClosing += (s, e) => { lifetime.Cancel(); if (session != null) session.Password = null; passwordBox.Clear(); };
+            InitializeQueryWorkspace();
+            FormClosing += (s, e) =>
+            {
+                if (!ConfirmAllDocuments()) { e.Cancel = true; return; }
+                DisposeQuerySessions(); lifetime.Cancel(); if (session != null) session.Password = null; passwordBox.Clear();
+            };
             UpdateControls();
         }
 
@@ -79,11 +84,13 @@ namespace TpSqlManager.Forms
                     var databases = await databaseService.GetDatabasesAsync(options, token);
                     token.ThrowIfCancellationRequested();
                     session = options;
+                    serverSession = Guid.NewGuid();
                     PopulateDatabases(databases, info.Name);
                     versionLabel.Text = "SQL Server " + info.Version + " • " + info.Edition;
                     connectionStatus.Text = "● Bağlı";
                     serverStatus.Text = "Sunucu: " + options.Server;
                     passwordBox.Clear();
+                    NewQuery();
                     try { settingsService.Remember(options.Server); }
                     catch (Exception error) { ShowMessage("Sunucu geçmişi kaydedilemedi: " + error.Message); }
                 }
@@ -124,7 +131,17 @@ namespace TpSqlManager.Forms
                 token.ThrowIfCancellationRequested();
                 node.Nodes.Clear();
                 var folder = node.Nodes.Add("Tablolar (" + tables.Count + ")");
-                foreach (var table in tables) folder.Nodes.Add(new TreeNode(table.ToString()) { Tag = table });
+                foreach (var table in tables)
+                {
+                    var tableNode = new TreeNode(table.ToString()) { Tag = table };
+                    tableNode.Nodes.Add("Yüklemek için açın…"); folder.Nodes.Add(tableNode);
+                }
+                foreach (var kind in new[] { "V", "P" })
+                {
+                    var objectFolder = node.Nodes.Add(kind == "V" ? "Views" : "Stored Procedures");
+                    objectFolder.Tag = new ObjectFolder { Database = database.Name, Kind = kind };
+                    objectFolder.Nodes.Add("Yüklemek için açın…");
+                }
                 folder.Expand(); node.Expand();
                 ShowMessage(database.Name + ": " + tables.Count + " kullanıcı tablosu listelendi.");
             });
@@ -159,6 +176,8 @@ namespace TpSqlManager.Forms
         private void Disconnect()
         {
             if (busy) { lifetime.Cancel(); ShowMessage("İptal ediliyor…"); return; }
+            if (!ConfirmDisconnect()) return;
+            InvalidateQuerySessions();
             lifetime.Cancel(); lifetime.Dispose(); lifetime = new CancellationTokenSource();
             if (session != null) session.Password = null;
             session = null; passwordBox.Clear(); explorer.Nodes.Clear(); explorer.Nodes.Add("Sunucuya bağlanın"); databaseBox.Items.Clear();
@@ -175,6 +194,7 @@ namespace TpSqlManager.Forms
             disconnectButton.Enabled = busy || session != null; disconnectButton.Text = busy ? "İptal et" : "Bağlantıyı kes";
             refreshButton.Enabled = databaseBox.Enabled = session != null && !busy;
             explorer.Enabled = !busy; UseWaitCursor = busy;
+            UpdateQueryControls();
         }
         private void ShowMessage(string message) { messages.AppendText(Environment.NewLine + DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine); }
     }

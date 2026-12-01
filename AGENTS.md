@@ -2,7 +2,7 @@
 
 - Tam gereksinim: PROJECT_SPEC.md. C#, .NET Framework 4.8, WinForms, AnyCPU ve System.Data.SqlClient kullan.
 - Türkçe arayüz; SQL Server 2008 R2 ve sonrası. SMO/SSMS veya gereksiz NuGet bağımlılığı ekleme.
-- Şimdilik yalnızca GÖREV 01 yetkilidir. GÖREV 02 için kullanıcı onayını bekle. TASKS.md durumlarını güncelle.
+- GÖREV 01 onaylandı; GÖREV 02 yetkilidir. GÖREV 03 için kullanıcı onayını bekle. TASKS.md durumlarını güncelle.
 - SQL işlemlerini Forms içine koyma; Services, Models, Helpers ve Controls kullan. Uzun işlemleri asenkron yürüt.
 - Parolaları kaydetme/loglama. Bağlantı dizelerini, sorgu sonuçlarını ve müşteri kayıtlarını loglama.
 - Üretilen SQL'de nesne adlarını güvenli alıntıla; değerleri parametreleştir. Sunucu dosya yolları istemciye ait değildir.

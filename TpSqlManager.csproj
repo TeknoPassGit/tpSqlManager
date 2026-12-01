@@ -27,6 +27,13 @@
     <Compile Include="Services\SettingsService.cs" /><Compile Include="Helpers\SqlNames.cs" />
     <Compile Include="Helpers\SqlErrorFormatter.cs" /><Compile Include="Forms\MainForm.cs"><SubType>Form</SubType></Compile>
     <Compile Include="Forms\MainForm.Designer.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="Forms\MainForm.Queries.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="Forms\MainForm.Explorer.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="Controls\SqlEditor.cs" />
+    <Compile Include="Models\QueryModels.cs" /><Compile Include="Models\QueryDocument.cs" />
+    <Compile Include="Helpers\SqlText.cs" />
+    <Compile Include="Services\QueryExecutionService.cs" /><Compile Include="Services\QueryTemplateService.cs" />
+    <Compile Include="Services\SqlFileService.cs" />
     <None Include="App.config" /><None Include="app.manifest" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

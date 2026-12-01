@@ -15,10 +15,14 @@ namespace TpSqlManager.Forms
         private Label versionLabel;
         private ToolStripStatusLabel connectionStatus, serverStatus, databaseStatus, durationStatus;
         private SplitContainer mainSplit, workSplit;
+        private TabControl editorTabs, results, resultSets;
+        private Button newQueryButton, executeButton, cancelQueryButton;
+        private NumericUpDown queryTimeoutBox, rowLimitBox;
+        private ToolStripStatusLabel rowStatus;
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
+            if (disposing) { DisposeQuerySessions(); if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
             base.Dispose(disposing);
         }
 
@@ -73,7 +77,8 @@ namespace TpSqlManager.Forms
             actions.Controls.AddRange(new Control[] { connectButton, testButton, disconnectButton, encryptBox, trustBox });
             layout.Controls.Add(actions, 0, 2);
             var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
-            foreach (var caption in new[] { "Yeni Sorgu", "Attach", "Detach", "Backup", "Restore" }) toolbar.Controls.Add(MakeButton(caption, false));
+            newQueryButton = MakeButton("Yeni Sorgu"); toolbar.Controls.Add(newQueryButton);
+            foreach (var caption in new[] { "Attach", "Detach", "Backup", "Restore" }) toolbar.Controls.Add(MakeButton(caption, false));
             refreshButton = MakeButton("Yenile", false); toolbar.Controls.Add(refreshButton);
             toolbar.Controls.Add(MakeButton("Veritabanı Kontrolü", false)); toolbar.Controls.Add(MakeButton("Ayarlar", false));
             layout.Controls.Add(toolbar, 0, 3);
@@ -83,24 +88,29 @@ namespace TpSqlManager.Forms
             workSplit = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 7, Size = new Size(800, 460), SplitterDistance = 230, Panel1MinSize = 100, Panel2MinSize = 100 };
             mainSplit.Panel2.Controls.Add(workSplit);
             var editorLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 3, ColumnCount = 1, BackColor = Surface, Padding = new Padding(12) };
-            editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38)); editorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26)); editorLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44)); editorLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             versionLabel = new Label { Text = "SQL Server • Bağlantı bekleniyor", Dock = DockStyle.Fill, AutoEllipsis = true };
-            databaseBox = new ComboBox { Dock = DockStyle.Left, Width = 300, DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Surface, ForeColor = TextColor, Enabled = false };
-            editorLayout.Controls.Add(versionLabel, 0, 0); editorLayout.Controls.Add(databaseBox, 0, 1);
-            var editorTabs = new TabControl { Dock = DockStyle.Fill };
-            var welcome = new TabPage("Çalışma alanı") { BackColor = Surface, ForeColor = TextColor };
-            welcome.Controls.Add(new Label { Dock = DockStyle.Fill, Padding = new Padding(20), Text = "Veritabanlarını soldaki gezginden inceleyin.\r\n\r\nSorgu editörü GÖREV 02 kapsamında eklenecek.", TextAlign = ContentAlignment.MiddleLeft });
-            editorTabs.TabPages.Add(welcome); editorLayout.Controls.Add(editorTabs, 0, 2); workSplit.Panel1.Controls.Add(editorLayout);
-            var results = new TabControl { Dock = DockStyle.Fill };
+            databaseBox = new ComboBox { Width = 190, DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Surface, ForeColor = TextColor, Enabled = false, Margin = new Padding(0, 4, 4, 0) };
+            executeButton = MakeButton("Çalıştır · F5"); cancelQueryButton = MakeButton("İptal");
+            queryTimeoutBox = new NumericUpDown { Minimum = 0, Maximum = 86400, Value = 30, Width = 58, BackColor = Surface, ForeColor = TextColor, Margin = new Padding(0, 4, 4, 0) };
+            rowLimitBox = new NumericUpDown { Minimum = 1, Maximum = 100000, Value = 10000, Width = 76, BackColor = Surface, ForeColor = TextColor, Margin = new Padding(0, 4, 0, 0) };
+            var queryBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true, Margin = Padding.Empty };
+            queryBar.Controls.AddRange(new Control[] { databaseBox, executeButton, cancelQueryButton, new Label { Text = "Süre/sn", AutoSize = true, Margin = new Padding(4, 8, 2, 0) }, queryTimeoutBox, new Label { Text = "Satır sınırı", AutoSize = true, Margin = new Padding(4, 8, 2, 0) }, rowLimitBox });
+            new ToolTip(components).SetToolTip(queryTimeoutBox, "0 = sınırsız sorgu süresi. Bağlantı zaman aşımı üst bölümde ayrıdır.");
+            editorLayout.Controls.Add(versionLabel, 0, 0); editorLayout.Controls.Add(queryBar, 0, 1);
+            editorTabs = new TabControl { Dock = DockStyle.Fill };
+            editorLayout.Controls.Add(editorTabs, 0, 2); workSplit.Panel1.Controls.Add(editorLayout);
+            results = new TabControl { Dock = DockStyle.Fill };
             var messagesTab = new TabPage("Mesajlar");
             messages = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, BackColor = Surface, ForeColor = TextColor, BorderStyle = BorderStyle.None, Text = "Hazır. Sunucu adresini girin veya bulunan yerel örneklerden birini seçin." };
             messagesTab.Controls.Add(messages); results.TabPages.Add(messagesTab);
             var resultTab = new TabPage("Sonuçlar");
-            resultTab.Controls.Add(new DataGridView { Dock = DockStyle.Fill, ReadOnly = true, AllowUserToAddRows = false, AllowUserToDeleteRows = false, BackgroundColor = Surface, BorderStyle = BorderStyle.None });
+            resultSets = new TabControl { Dock = DockStyle.Fill }; resultTab.Controls.Add(resultSets);
             results.TabPages.Add(resultTab); workSplit.Panel2.Controls.Add(results); layout.Controls.Add(mainSplit, 0, 4);
             var status = new StatusStrip { Dock = DockStyle.Fill, BackColor = Background, ForeColor = TextColor, SizingGrip = true };
             connectionStatus = new ToolStripStatusLabel("● Bağlı değil"); serverStatus = new ToolStripStatusLabel("Sunucu: —"); databaseStatus = new ToolStripStatusLabel("Veritabanı: —"); durationStatus = new ToolStripStatusLabel("Süre: —");
-            status.Items.AddRange(new ToolStripItem[] { connectionStatus, serverStatus, databaseStatus, durationStatus, new ToolStripStatusLabel("Kayıt: —") }); layout.Controls.Add(status, 0, 5);
+            rowStatus = new ToolStripStatusLabel("Kayıt: —");
+            status.Items.AddRange(new ToolStripItem[] { connectionStatus, serverStatus, databaseStatus, durationStatus, rowStatus }); layout.Controls.Add(status, 0, 5);
         }
     }
 }

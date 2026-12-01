@@ -145,7 +145,8 @@ internal static class TestRunner
                 }
             }
         });
-        Console.WriteLine("SONUÇ: " + passed + " başarılı, " + failed + " başarısız.");
-        return failed == 0 ? 0 : 1;
+        bool queryTestsSuccess = QueryTests.Run(args.Length > 0 ? args[0] : null);
+        Console.WriteLine("GÖREV01 SONUÇ: " + passed + " başarılı, " + failed + " başarısız.");
+        return failed == 0 && queryTestsSuccess ? 0 : 1;
     }
 }
