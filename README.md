@@ -1,6 +1,6 @@
 # TpSqlManager
 
-TeknoPass için taşınabilir SQL Server yönetim uygulaması. GÖREV 01 ve GÖREV 02 tamamlandı.
+TeknoPass için taşınabilir SQL Server yönetim uygulaması. GÖREV 01, 02 ve 03 tamamlandı.
 
 ## Çalıştırma
 
@@ -10,7 +10,27 @@ Sunucu adresini yazın veya bulunan yerel örneği seçin. Windows veya SQL Serv
 
 Soldaki veritabanını açınca kullanıcı tabloları yüklenir. Tablo açılınca kolonlar, veri tipleri, NULL/PK bilgileri; Views ve Stored Procedures klasörleri açılınca ilgili nesneler getirilir. Yetkiler nedeniyle görünmeyen nesneler olabilir. Tabloya sağ tıklayarak ilk 100/1000 kayıt ve kayıt sayısını sorgulayabilir, yapıyı inceleyebilir veya SQL şablonu oluşturabilirsiniz. INSERT/UPDATE/DELETE şablonları otomatik çalıştırılmaz. **Yenile** listeyi günceller. Metadata bağlantıları çağrı sonunda kapatılır; her sorgu sekmesi ise kendi fiziksel SQL oturumunu sekme kapanana veya sunucu bağlantısı kesilene kadar korur. Ağ kesintisi bir sonraki işlemde tespit edilir; kaybolan sorgu oturumu otomatik yeniden açılmaz.
 
-Parolalar diske yazılmaz. Bağlantı bilgileri etkin oturumlar için bellekte tutulur. Son on başarılı sunucu adresi `%LOCALAPPDATA%\TeknoPass\TpSqlManager\servers.json` içinde saklanır. Attach/Detach/Backup/Restore ve sağlık kontrolü araçları henüz etkin değildir.
+Parolalar diske yazılmaz. Bağlantı bilgileri etkin oturumlar için bellekte tutulur. Son on başarılı sunucu adresi `%LOCALAPPDATA%\TeknoPass\TpSqlManager\servers.json` içinde saklanır. Backup/Restore ve sağlık kontrolü araçları henüz etkin değildir.
+
+## Attach ve Detach
+
+Bu sürümde Attach/Detach, dosya sahipliği ve tüm bağlantıların güvenilir görünürlüğü için SQL Server **sysadmin** hesabı gerektirir; uygulama yetki artırmaz. Yönetim bağlantısı master üzerinden açılır.
+
+**Attach:** MDF, tüm NDF ve tüm LDF dosyalarını ekleyin. Yerel sunucu SQL Server'ın bildirdiği makine adına göre tanınır; dosya seçici ve dosya boyutları kullanılabilir. MDF adından veritabanı adı önerilir. Aynı klasördeki LDF adayları açılır listeden ayrıca eklenir; benzer dosya adı kesin eşleşme değildir. Listeden kaldırmak fiziksel dosyayı silmez. SQL önizlemesini ve uyarıları ikinci sekmeden inceleyin.
+
+Yerelde varsayılan **B) Kopyaları oluşturup attach et** seçeneğidir. Hedef klasörü seçin. Uygulama tüm seçilen dosyaları, yeterli disk alanı kontrolünden sonra, mevcut dosyaların üzerine yazmadan kopyalar. İlerleme gerçek kopyalanan bayt sayısıdır. SQL yalnızca kopyalama tamamlandıktan sonra çalıştırılır. Başarısızlık/iptalde oluşturulan kopyaların yolları gösterilir; kısmi dosyalar da otomatik silinmez. **A) Orijinalleri kullan** ayrıca onay ister. Attach dosyaları SQL Server'ın sürümüne yükseltebilir; eski sürüme geri dönüş mümkün olmayabilir. Önce yedek alın.
+
+LDF gerçekten yoksa ayrı **FOR ATTACH_REBUILD_LOG** seçeneği kapalı başlangıç durumundan açıkça seçilmeli ve ayrıca onaylanmalıdır. Tüm veri dosyaları ve uygun kapanış durumu gerekebilir; başarı veya bozuk MDF onarımı vaat edilmez. Log yedekleme zinciri etkilenebilir; sonrasında tam yedek alınmalıdır. Özgün log hâlâ sunucuda bulunuyorsa, SQL Server'ın onu kullanmasını önlemek için rebuild engellenir. Uygulama log silmez/yeniden adlandırmaz; standart attach başarısızlığından sonra otomatik rebuild veya başka kurtarma komutu denemez.
+
+Uzak sunucunun `C:\...` yolu istemci bilgisayarına ait değildir. Uzak yolları manuel girin; istemcide dosyanın bulunmaması uzak dosyanın yokluğu olarak raporlanmaz. Yerel dosya seçmek sunucuya aktarım yapmaz. Uzak kopyalama yalnızca tüm kaynaklar ve hedef erişilebilir UNC yolları olduğunda denenebilir. SQL hizmetinin ve Windows Authentication ile bağlanan hesabın dosya erişimleri ayrıca uygun olmalıdır. **Uygulama NTFS izinlerini değiştirmez.**
+
+MDF'nin dosya listesi salt okunur olarak kontrol edilir. Eksik NDF/LDF, bağlı veritabanının kullandığı dosya, aynı ad, sistem adı veya tekrar dosya durumunda işlem engellenir. İkincil/log dosyalarının MDF içindeki özgün dosya adlarıyla tekil eşleşmesi gerekir; yeniden adlandırılmış veya aynı adla farklı klasörlerde bulunan ikincil/log dosyaları ve FILESTREAM düzenleri bu sürümde desteklenmez. Dosya incelemesi için kullanılan DBCC CHECKPRIMARYFILE / xp_fileexist desteklenmez veya erişilemezse işlem güvenli biçimde durur; denetimsiz attach denenmez.
+
+**Detach:** araç çubuğundan veya kullanıcı veritabanına sağ tıklayarak açın. Durum, erişim modu, dosyalar/boyutlar, aktif bağlantılar ve uygulama sorgu sekmeleri gösterilir. Sunucu ve veritabanını kontrol edip onaylayın. İlgili uygulama oturumlarının kapatılması için ayrıca onay sorulur; çalışan sorgular iptal edilebilir, açık transaction'lar SQL Server oturumu kapatırken geri alınabilir. Kaydedilmemiş sorgu metinleri sekmelerde korunur. Diğer veritabanlarının oturumları kapatılmaz. Eski sekmeler yeni bir veritabanında çalıştırılamaz.
+
+Dış aktif bağlantılar zorla sonlandırılmaz. Bu sürümde KILL, SINGLE_USER veya ROLLBACK IMMEDIATE seçeneği yoktur; erişim modu değiştirilmez. Aktif bağlantılar sürüyorsa detach reddedilir. İşlem sp_detach_db ile yapılır; dosyalar silinmez. Sonrasında sunucudan ayrılma doğrulanır; dosya yolları sonuç alanından Ctrl+A/C ile veya tablodan Ctrl+C ile kopyalanabilir.
+
+Attach/Detach asenkrondur ve aynı anda ikinci yönetim işlemi başlatılamaz. SQL aşamasında yapay yüzde yerine belirsiz ilerleme göstergesi kullanılır. Zaman aşımı/yanıt kaybında sunucu bağımsız bağlantıyla yeniden sorgulanır. Sonuç doğrulanamazsa **BELİRSİZ** gösterilir, işlem düğmesi kilitlenir; **Durumu yeniden sorgula** yalnızca okuma yapar. Otomatik işlem tekrarı yoktur. İşlem sürerken kapanış isteği uyarı verir; iptal istenebilir ancak doğrulama tamamlanana kadar yönetim penceresi açık kalır.
 
 ## Sorgu editörü
 
@@ -41,4 +61,6 @@ MSBuild.exe Tests\TpSqlManager.Tests.csproj /t:Build /p:Configuration=Debug
 .\Tests\bin\TpSqlManager.Tests.exe '.\SQL2019'
 ```
 
-Sunucu argümanı verilmezse entegrasyon testleri atlanır. Verildiğinde yalnızca kendi oluşturduğu benzersiz `TpSqlManager_Test_` veritabanlarında yazma/DDL/DBCC testleri yapar ve sonunda bu veritabanlarını siler. Çalıştıran hesabın veritabanı oluşturma yetkisi gerekir. Diğer veritabanlarına yazmaz. Görsel test çıktıları ve test ayarları `TestResults` içine yazılır. GÖREV 01 regresyonu ve GÖREV 02 testleri aynı çalıştırıcıdadır. Gerçek SQL Authentication, uzak sunucu, sertifika ve farklı SQL Server sürümleri için ayrıca doğrulama gerekir. Ayrıntılar REPORT_TASK02.md içindedir.
+Sunucu argümanı verilmezse entegrasyon testleri atlanır. Verildiğinde yalnızca kendi oluşturduğu benzersiz `TpSqlManager_Test_` veritabanlarında yazma/DDL/DBCC/Attach/Detach testleri yapar ve sonunda bu veritabanlarını siler. Diğer veritabanlarına yazmaz. GÖREV 01/02 regresyonları ve GÖREV 03 testleri aynı çalıştırıcıdadır. Attach/Detach testleri sysadmin ve test dosyalarına erişim gerektirir. Veri dosyaları `TestResults/SqlAccess03/task03-<GUID>` altına oluşturulur. Bu klasörde SQL hizmet hesabı ve Windows bağlantı hesabının uygun erişimi önceden sağlanmalıdır; test kodu ACL vermez. Yalnızca oluşturulduğu kaydedilen test dosyaları temizlenir. Görseller, sonuçlar ve sahiplik manifestleri denetim için korunur.
+
+Gerçek SQL Authentication, uzak sunucu/UNC, sertifika ve farklı SQL Server sürümleri için ayrıca doğrulama gerekir. Son rapor REPORT_TASK03.md; önceki raporlar REPORT_TASK01.md ve REPORT_TASK02.md içindedir.

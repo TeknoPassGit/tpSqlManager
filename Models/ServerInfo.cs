@@ -5,6 +5,9 @@ namespace TpSqlManager.Models
         public string Name { get; set; }
         public string Version { get; set; }
         public string Edition { get; set; }
+        public string MachineName { get; set; }
+        public string PhysicalMachineName { get; set; }
+        public bool IsLocal { get { return System.String.Equals(MachineName, System.Environment.MachineName, System.StringComparison.OrdinalIgnoreCase) || System.String.Equals(PhysicalMachineName, System.Environment.MachineName, System.StringComparison.OrdinalIgnoreCase); } }
     }
     public sealed class DatabaseInfo
     {

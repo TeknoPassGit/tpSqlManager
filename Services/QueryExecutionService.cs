@@ -26,6 +26,7 @@ namespace TpSqlManager.Services
         public int? TransactionCount { get; private set; } = 0;
         public string Database { get; private set; }
         public Guid ServerSession { get; }
+        public int? SessionId { get; private set; }
         public const long MemoryLimit = 64L * 1024 * 1024;
         public const int CellCharacterLimit = 32768;
         public const int MaximumResultSets = 100;
@@ -53,7 +54,11 @@ namespace TpSqlManager.Services
                 {
                     var batches = SqlText.SplitBatches(sql); result.TotalBatches = batches.Count;
                     token.ThrowIfCancellationRequested();
-                    if (!opened) { await connection.OpenAsync(token).ConfigureAwait(false); opened = true; }
+                    if (!opened)
+                    {
+                        await connection.OpenAsync(token).ConfigureAwait(false); opened = true;
+                        using (var identity = connection.CreateCommand()) { identity.CommandText = "SELECT @@SPID"; identity.CommandTimeout = 5; SessionId = Convert.ToInt32(await identity.ExecuteScalarAsync(token).ConfigureAwait(false)); }
+                    }
                     else if (connection.State != ConnectionState.Open) throw new InvalidOperationException("SQL oturumu koptu. Geçici tablolar ve transaction durumu korunamaz; yeni sekme açın.");
                     if (invalidated) throw new OperationCanceledException();
                     if (!String.Equals(connection.Database, database, StringComparison.Ordinal)) connection.ChangeDatabase(database);
@@ -147,8 +152,8 @@ namespace TpSqlManager.Services
                     if (TransactionCount > 0) AddMessage("Açık transaction sayısı: " + TransactionCount + ". COMMIT/ROLLBACK kararını siz verin.");
                     result.Finished = DateTime.Now; result.Duration = watch.Elapsed;
                     activeResult = null;
-                    Interlocked.Exchange(ref running, 0);
-                    if (invalidated) connection.Dispose();
+                    try { if (invalidated) connection.Dispose(); }
+                    finally { Interlocked.Exchange(ref running, 0); }
                 }
                 return result;
             });

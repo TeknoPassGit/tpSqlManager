@@ -40,8 +40,10 @@ namespace TpSqlManager.Forms
             databaseBox.SelectedIndexChanged += (s, e) => DatabaseSelectionChanged();
             Shown += async (s, e) => await DiscoverAsync();
             InitializeQueryWorkspace();
+            InitializeManagement();
             FormClosing += (s, e) =>
             {
+                if (managementDialogOpen || managementService.IsBusy) { MessageBox.Show(this, "Attach/Detach işlemi veya penceresi açık. Önce yönetim penceresinde işlemin sonucunu doğrulayın ve pencereyi kapatın.", "Yönetim işlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning); e.Cancel = true; return; }
                 if (!ConfirmAllDocuments()) { e.Cancel = true; return; }
                 DisposeQuerySessions(); lifetime.Cancel(); if (session != null) session.Password = null; passwordBox.Clear();
             };
@@ -84,6 +86,7 @@ namespace TpSqlManager.Forms
                     var databases = await databaseService.GetDatabasesAsync(options, token);
                     token.ThrowIfCancellationRequested();
                     session = options;
+                    activeServerInfo = info;
                     serverSession = Guid.NewGuid();
                     PopulateDatabases(databases, info.Name);
                     versionLabel.Text = "SQL Server " + info.Version + " • " + info.Edition;
@@ -175,6 +178,7 @@ namespace TpSqlManager.Forms
 
         private void Disconnect()
         {
+            if (managementDialogOpen || managementService.IsBusy) { ShowMessage("Yönetim işlemi/penceresi açıkken bağlantı kesilemez."); return; }
             if (busy) { lifetime.Cancel(); ShowMessage("İptal ediliyor…"); return; }
             if (!ConfirmDisconnect()) return;
             InvalidateQuerySessions();
@@ -195,6 +199,7 @@ namespace TpSqlManager.Forms
             refreshButton.Enabled = databaseBox.Enabled = session != null && !busy;
             explorer.Enabled = !busy; UseWaitCursor = busy;
             UpdateQueryControls();
+            UpdateManagementControls();
         }
         private void ShowMessage(string message) { messages.AppendText(Environment.NewLine + DateTime.Now.ToString("HH:mm:ss") + "  " + message + Environment.NewLine); }
     }

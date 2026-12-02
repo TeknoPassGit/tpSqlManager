@@ -2,8 +2,8 @@
 
 - GÖREV 01 — Tamamlandı: altyapı, modern ana ekran, bağlantı ve nesne gezgini. Sonuçlar: REPORT_TASK01.md.
 - GÖREV 02 — Tamamlandı: sekmeli sorgu editörü, bağımsız SQL oturumları, çoklu sonuçlar ve gezgin genişletmeleri. Sonuçlar: REPORT_TASK02.md.
-- GÖREV 03 — Kullanıcı onayı bekleniyor; başlanmadı.
-- GÖREV 04 — Başlanmadı.
+- GÖREV 03 — Tamamlandı: güvenli Attach/Detach, kopyalarla çalışma, log rebuild ve sorgu oturumu koruması. Sonuçlar: REPORT_TASK03.md.
+- GÖREV 04 — Kullanıcı onayı bekleniyor; başlanmadı.
 - GÖREV 05 — Başlanmadı.
 - GÖREV 06 — Başlanmadı.
 
@@ -31,4 +31,15 @@
 - Yalnızca bu çalıştırıcının oluşturduğu TpSqlManager_Test_ veritabanlarına yazıldı; tamamı temizlendi. Son metadata kontrolünde kalan test veritabanı: 0.
 - Release EXE: 104.960 bayt. Ayrı süreçte açılış ve yanıt verme kontrolü başarılı.
 - 1366x768 ve 1920x1080 görselleri: TestResults/task02-1366x768.png ve task02-1920x1080.png.
-- Yeni NuGet/SMO/SSMS bağımlılığı yok. GÖREV 03'e geçilmedi.
+- Yeni NuGet/SMO/SSMS bağımlılığı yok. GÖREV 02 tesliminde GÖREV 03 için onay bekleniyordu; onay sonrasında GÖREV 03 tamamlandı.
+
+## GÖREV 03 doğrulaması
+
+- Referans: 83c6186. Önceki çalışan özellikler korundu.
+- Debug/Release uygulama ve test derlemeleri: 0 hata, 0 uyarı.
+- Son tam regresyon: 8 + 27 + 25 = 60 başarılı test grubu, 0 başarısız.
+- Gerçek .\SQL2019 / SQL Server 2019 Express 15.0.2000.5 üzerinde Attach/Detach, çoklu veri/log dosyası, SHA-256 kaynak koruması, rebuild ve aktif sorgu/transaction koruması doğrulandı.
+- Son kontrolde kalan test veritabanı: 0; TestResults altında kalan MDF/NDF/LDF ve test-saved dosyası: 0. Görseller/sonuçlar/sahiplik kayıtları tutuldu.
+- Kullanıcı onayıyla yalnızca TestResults\SqlAccess03 klasöründe SQL hizmeti ve Windows bağlantı hesabına test erişimleri verildi. Uygulama/test kaynakları otomatik ACL değişikliği yapmaz.
+- Release EXE: 187.392 bayt (183 KiB); ayrı süreçte açılış/yanıt kontrolü başarılı. Yeni harici bağımlılık yok.
+- GÖREV 04'e başlanmadı; kullanıcı onayı bekleniyor.
