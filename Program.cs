@@ -11,7 +11,12 @@ namespace TpSqlManager
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            using (var form = new MainForm())
+            {
+                Application.ThreadException += (s, e) => { form.ReportAppError(e.Exception); MessageBox.Show("Uygulama hatası oluştu. Açık işlemlerin durumunu kontrol edin. Ayrıntılar güvenli günlük kaydına işlendi.", "TpSqlManager", MessageBoxButtons.OK, MessageBoxIcon.Error); };
+                AppDomain.CurrentDomain.UnhandledException += (s, e) => form.ReportAppError(e.ExceptionObject as Exception);
+                Application.Run(form);
+            }
         }
     }
 }

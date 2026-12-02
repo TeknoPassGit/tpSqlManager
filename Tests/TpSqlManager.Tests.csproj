@@ -4,5 +4,6 @@
   <ItemGroup><Compile Include="QueryTests.cs" /></ItemGroup>
   <ItemGroup><Compile Include="ManagementTests.cs" /></ItemGroup>
   <ItemGroup><Compile Include="BackupRestoreTests.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="HealthExtrasTests.cs" /></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

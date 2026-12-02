@@ -3,6 +3,9 @@ using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
 using TpSqlManager.Models;
+using TpSqlManager.Services;
+using System.Linq;
+using TpSqlManager.Helpers;
 
 namespace TpSqlManager.Forms
 {
@@ -20,10 +23,14 @@ namespace TpSqlManager.Forms
         private readonly System.Windows.Forms.Timer elapsedTimer;
         private readonly System.Diagnostics.Stopwatch elapsed = new System.Diagnostics.Stopwatch();
         private string progressMessage = "Hazır";
+        private readonly Button logsButton;
+        private LogService logger;
+        public LogService Logger { get { return logger; } set { logger = value; logsButton.Enabled = value != null; } }
         public Func<string, MessageBoxButtons, DialogResult> Confirmation { get; set; }
         protected static readonly Color Surface = Color.FromArgb(27, 37, 53), Background = Color.FromArgb(17, 24, 39), Ink = Color.FromArgb(225, 232, 242);
         protected ManagementFormBase(string title, string server, string version)
         {
+            logServer = server;
             Text = "TpSqlManager • " + title; ClientSize = new Size(1060, 680); MinimumSize = new Size(920, 620);
             StartPosition = FormStartPosition.CenterParent; BackColor = Background; ForeColor = Ink; Font = new Font("Segoe UI", 10F); AutoScaleMode = AutoScaleMode.Dpi;
             Confirmation = (message, buttons) => MessageBox.Show(this, message, Text, buttons, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
@@ -39,7 +46,12 @@ namespace TpSqlManager.Forms
             progressPanel.Controls.Add(ProgressText, 0, 0); progressPanel.Controls.Add(Progress, 1, 0); LayoutRoot.Controls.Add(progressPanel, 0, 3);
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Margin = Padding.Empty };
             CancelButtonControl = ButtonFor("İptal / Kapat"); ActionButton = ButtonFor(title); VerifyButton = ButtonFor("Durumu yeniden sorgula"); VerifyButton.Visible = false;
-            actions.Controls.AddRange(new Control[] { CancelButtonControl, ActionButton, VerifyButton }); LayoutRoot.Controls.Add(actions, 0, 4);
+            CancelButton = CancelButtonControl;
+            logsButton = ButtonFor("Loglar"); logsButton.Enabled = false;
+            logsButton.Click += (s, e) => { if (Logger != null) new LogForm(Logger).Show(this); };
+            actions.Controls.AddRange(new Control[] { CancelButtonControl, ActionButton, VerifyButton, logsButton }); LayoutRoot.Controls.Add(actions, 0, 4);
+            actions.WrapContents = false; actions.AutoScroll = true;
+            Shown += (s, e) => Bounds = WindowPlacement.Fit(Bounds, Screen.AllScreens.Select(screen => screen.WorkingArea).ToArray(), MinimumSize);
             CancelButtonControl.Click += (s, e) => { if (Running) { Cancellation?.Cancel(); progressMessage = "İptal talebi gönderildi; sunucu sonucu doğrulanacak…"; ProgressText.Text = progressMessage; } else Close(); };
             elapsedTimer = new System.Windows.Forms.Timer { Interval = 1000 };
             elapsedTimer.Tick += (s, e) => { if (Running) ProgressText.Text = progressMessage + " • " + elapsed.Elapsed.TotalSeconds.ToString("0") + " sn"; };
@@ -83,10 +95,18 @@ namespace TpSqlManager.Forms
         }
         protected void ShowResult(ManagementResult result)
         {
+            LogOperation operation = Text.Contains("Yedek Al") ? LogOperation.Backup : Text.Contains("Restore") ? LogOperation.Restore : Text.Contains("Detach") ? LogOperation.Detach : LogOperation.Attach;
+            Logger?.Write(operation, logServer, result.Database, result.Duration, LogService.Outcome(result.Status), result.ErrorNumber);
             LastResult = result;
             string status = result.Status == ManagementStatus.Succeeded ? "BAŞARILI" : result.Status == ManagementStatus.Failed ? "BAŞARISIZ" : result.Status == ManagementStatus.Cancelled ? "İPTAL EDİLDİ" : "BELİRSİZ — OTOMATİK TEKRAR YOK";
             Details.Text = status + " • " + result.Database + " • " + result.Duration.TotalSeconds.ToString("0.00") + " sn\r\n" + result.Detail + "\r\nDosyalar:\r\n" + String.Join("\r\n", result.EffectiveFiles.ConvertAll(f => f.Path));
             ProgressText.Text = status; VerifyButton.Visible = result.Status == ManagementStatus.Unknown;
+        }
+        private string logServer;
+        protected void ShowFailure(Exception error)
+        {
+            Details.Text = AttachDetachService.DescribeError(error);
+            Logger?.Write(LogOperation.AppError, logServer, null, elapsed.Elapsed, LogOutcome.Failure, (error as System.Data.SqlClient.SqlException)?.Number);
         }
         protected override void Dispose(bool disposing) { if (disposing) elapsedTimer?.Dispose(); base.Dispose(disposing); }
     }

@@ -26,7 +26,7 @@ namespace TpSqlManager.Forms
         public const string UpgradeWarning = "Yeni SQL Server sürümüne attach dosyaları yükseltebilir; eski sürüme geri takılamayabilir (örn. 2008 R2 → 2019). Orijinal MDF/NDF/LDF dosyalarının yedeğini alın. Bozuk MDF onarımı yapılmaz.";
         public const string RebuildWarning = "Log yeniden oluşturma her durumda mümkün değildir. Temiz kapanmış veritabanı ve tüm veri dosyaları gerekebilir. Log yedekleme zinciri etkilenir; sonrasında tam yedek gerekir. Önce kopya alın. Mevcut log silinmez/yeniden adlandırılmaz; otomatik kurtarma denenmez.";
 
-        public AttachForm(ConnectionOptions connection, ServerInfo info, AttachDetachService managementService, Func<ManagementResult, Task> onCompleted = null)
+        public AttachForm(ConnectionOptions connection, ServerInfo info, AttachDetachService managementService, Func<ManagementResult, Task> onCompleted = null, string defaultFolder = "")
             : base("Attach", connection.Server, info.Version + " • " + info.Edition)
         {
             options = connection; server = info; service = managementService; completed = onCompleted;
@@ -53,7 +53,7 @@ namespace TpSqlManager.Forms
             modeBox.Items.AddRange(new object[] { "B) Kopyaları oluşturup attach et (orijinalleri korur)", "A) Seçilen orijinal dosyaları kullan (ayrı onay gerekir)" }); modeBox.SelectedIndex = server.IsLocal ? 0 : 1; layout.Controls.Add(modeBox, 0, 4);
             var targetRow = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Margin = Padding.Empty };
             targetRow.Controls.Add(new Label { Text = "Kopya hedefi", AutoSize = true, Margin = new Padding(0, 8, 8, 0) });
-            targetBox = new TextBox { Width = 610, BackColor = Surface, ForeColor = Ink, Margin = new Padding(0, 5, 4, 0) }; var targetBrowse = ButtonFor("Klasör…"); targetBrowse.Enabled = server.IsLocal;
+            targetBox = new TextBox { Text = defaultFolder ?? "", Width = 610, BackColor = Surface, ForeColor = Ink, Margin = new Padding(0, 5, 4, 0) }; var targetBrowse = ButtonFor("Klasör…"); targetBrowse.Enabled = server.IsLocal;
             targetRow.Controls.AddRange(new Control[] { targetBox, targetBrowse }); layout.Controls.Add(targetRow, 0, 5);
             rebuildBox = new CheckBox { Text = "LDF yok: FOR ATTACH_REBUILD_LOG (varsayılan kapalı, ayrıca onaylanır)", AutoSize = true, Dock = DockStyle.Left }; layout.Controls.Add(rebuildBox, 0, 6);
             var warningLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 }; warningLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 180)); warningLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -130,7 +130,7 @@ namespace TpSqlManager.Forms
             }
             Cancellation = new CancellationTokenSource(); SetRunning(true);
             try { ShowResult(await service.AttachAsync(options, request, ProgressReporter(), Cancellation.Token)); if (completed != null) await completed(LastResult); }
-            catch (Exception error) { Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; if (LastResult?.Status == ManagementStatus.Succeeded || LastResult?.Status == ManagementStatus.Unknown) ActionButton.Enabled = false; }
         }
         private async Task VerifyAsync()

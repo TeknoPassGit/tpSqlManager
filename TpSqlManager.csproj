@@ -44,6 +44,10 @@
     <Compile Include="Services\BackupRestoreService.cs" /><Compile Include="Services\BackupRestoreService.Metadata.cs" />
     <Compile Include="Forms\BackupForm.cs"><SubType>Form</SubType></Compile><Compile Include="Forms\RestoreForm.cs"><SubType>Form</SubType></Compile>
     <None Include="App.config" /><None Include="app.manifest" />
+    <Compile Include="Models\AppSettings.cs" /><Compile Include="Models\HealthModels.cs" />
+    <Compile Include="Helpers\WindowPlacement.cs" /><Compile Include="Services\CsvExportService.cs" /><Compile Include="Services\LogService.cs" />
+    <Compile Include="Services\DatabasePropertiesService.cs" /><Compile Include="Services\DatabaseHealthService.cs" />
+    <Compile Include="Forms\HealthForms.cs" /><Compile Include="Forms\UtilityForms.cs" /><Compile Include="Forms\MainForm.Extras.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -23,14 +23,14 @@ namespace TpSqlManager.Forms
         private void UpdateManagementControls()
         {
             bool enabled = session != null && !busy && !managementDialogOpen && !managementService.IsBusy;
-            attachButton.Enabled = detachButton.Enabled = backupButton.Enabled = restoreButton.Enabled = enabled;
+            attachButton.Enabled = detachButton.Enabled = backupButton.Enabled = restoreButton.Enabled = healthButton.Enabled = enabled;
             if (managementDialogOpen || managementService.IsBusy) { disconnectButton.Enabled = false; refreshButton.Enabled = false; }
         }
         private void OpenAttach()
         {
             if (session == null || busy || managementDialogOpen || managementService.IsBusy) return;
             managementDialogOpen = true; UpdateManagementControls();
-            try { using (var form = new AttachForm(session, activeServerInfo, managementService, ManagementCompletedAsync)) form.ShowDialog(this); }
+            try { using (var form = new AttachForm(session, activeServerInfo, managementService, ManagementCompletedAsync, appSettings.AttachFolder) { Logger = logService }) form.ShowDialog(this); }
             finally { managementDialogOpen = false; UpdateControls(); }
         }
         private void OpenDetach()
@@ -40,7 +40,7 @@ namespace TpSqlManager.Forms
             if (databases.Length == 0) { ShowMessage("Ayrılabilecek kullanıcı veritabanı yok."); return; }
             string selected = FindDatabase(explorer.SelectedNode)?.Name ?? databaseBox.SelectedItem?.ToString();
             managementDialogOpen = true; UpdateManagementControls();
-            try { using (var form = new DetachForm(session, activeServerInfo, managementService, databases, selected, PrepareDatabaseDetachAsync, ManagementCompletedAsync, DescribeDatabaseDocuments)) form.ShowDialog(this); }
+            try { using (var form = new DetachForm(session, activeServerInfo, managementService, databases, selected, PrepareDatabaseDetachAsync, ManagementCompletedAsync, DescribeDatabaseDocuments) { Logger = logService }) form.ShowDialog(this); }
             finally { managementDialogOpen = false; UpdateControls(); }
         }
         private QueryDocument[] DatabaseDocuments(DetachInfo info)
@@ -97,7 +97,7 @@ namespace TpSqlManager.Forms
         {
             if (session == null || busy || managementDialogOpen || ManagementOperationGate.IsBusy) return;
             managementDialogOpen = true; UpdateManagementControls();
-            try { using (var form = new BackupForm(session, activeServerInfo, backupRestoreService, ManagementDatabases(), FindDatabase(explorer.SelectedNode)?.Name ?? databaseBox.SelectedItem?.ToString())) form.ShowDialog(this); }
+            try { using (var form = new BackupForm(session, activeServerInfo, backupRestoreService, ManagementDatabases(), FindDatabase(explorer.SelectedNode)?.Name ?? databaseBox.SelectedItem?.ToString(), appSettings.BackupFolder) { Logger = logService }) form.ShowDialog(this); }
             finally { managementDialogOpen = false; UpdateControls(); }
         }
         private void OpenRestore()
@@ -106,7 +106,7 @@ namespace TpSqlManager.Forms
             managementDialogOpen = true; UpdateManagementControls();
             try
             {
-                using (var form = new RestoreForm(session, activeServerInfo, backupRestoreService, info => PrepareDatabaseSessionsAsync(info, "RESTORE"), ManagementCompletedAsync, database => NewQuery("DBCC CHECKDB (" + TpSqlManager.Helpers.SqlNames.Quote(database) + ") WITH NO_INFOMSGS;", database))) form.ShowDialog(this);
+                using (var form = new RestoreForm(session, activeServerInfo, backupRestoreService, info => PrepareDatabaseSessionsAsync(info, "RESTORE"), ManagementCompletedAsync, database => NewQuery("DBCC CHECKDB (" + TpSqlManager.Helpers.SqlNames.Quote(database) + ") WITH NO_INFOMSGS;", database)) { Logger = logService }) form.ShowDialog(this);
             }
             finally { managementDialogOpen = false; UpdateControls(); }
         }

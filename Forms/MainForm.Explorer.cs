@@ -52,12 +52,14 @@ namespace TpSqlManager.Forms
             }
             var detachItem = menu.Items.Add("Detach…", null, (s, e) => OpenDetach());
             var backupItem = menu.Items.Add("Yedek Al…", null, (s, e) => OpenBackup());
+            var propertiesItem = menu.Items.Add("Özellikler…", null, (s, e) => OpenProperties());
+            var healthItem = menu.Items.Add("Veritabanı Bütünlük Kontrolü…", null, (s, e) => OpenHealth());
             menu.Opening += (s, e) =>
             {
                 bool table = explorer.SelectedNode?.Tag is TableInfo;
                 var database = explorer.SelectedNode?.Tag as DatabaseInfo;
-                foreach (ToolStripItem item in menu.Items) item.Visible = item == detachItem ? database != null && !database.IsSystem : item == backupItem ? database != null && database.Name != "tempdb" && database.State == "ONLINE" : table;
-                e.Cancel = session == null || busy || managementDialogOpen || (!table && (database == null || database.Name == "tempdb"));
+                foreach (ToolStripItem item in menu.Items) item.Visible = item == propertiesItem || item == healthItem ? database != null : item == detachItem ? database != null && !database.IsSystem : item == backupItem ? database != null && database.Name != "tempdb" && database.State == "ONLINE" : table;
+                e.Cancel = session == null || busy || managementDialogOpen || (!table && database == null);
             };
             explorer.ContextMenuStrip = menu;
             explorer.NodeMouseClick += (s, e) => { if (e.Button == MouseButtons.Right) explorer.SelectedNode = e.Node; };

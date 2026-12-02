@@ -24,6 +24,8 @@ namespace TpSqlManager.Forms
         public MainForm(SettingsService settings)
         {
             settingsService = settings ?? throw new ArgumentNullException(nameof(settings));
+            appSettings = settingsService.LoadOptions();
+            logService = new LogService(System.IO.Path.Combine(settingsService.DataDirectory, "Logs")) { RetentionDays = appSettings.LogRetentionDays };
             InitializeComponent();
             authenticationBox.SelectedIndexChanged += (s, e) => UpdateControls();
             connectButton.Click += async (s, e) => await ConnectAsync(false);
@@ -41,11 +43,13 @@ namespace TpSqlManager.Forms
             Shown += async (s, e) => await DiscoverAsync();
             InitializeQueryWorkspace();
             InitializeManagement();
+            InitializeExtras();
             FormClosing += (s, e) =>
             {
                 if (managementDialogOpen || managementService.IsBusy) { MessageBox.Show(this, "Attach/Detach/Backup/Restore işlemi veya penceresi açık. Önce yönetim penceresinde işlemin sonucunu doğrulayın ve pencereyi kapatın.", "Yönetim işlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning); e.Cancel = true; return; }
                 if (!ConfirmAllDocuments()) { e.Cancel = true; return; }
                 DisposeQuerySessions(); lifetime.Cancel(); if (session != null) session.Password = null; passwordBox.Clear();
+                SavePlacement();
             };
             UpdateControls();
         }
@@ -77,9 +81,11 @@ namespace TpSqlManager.Forms
         {
             if (busy || session != null) return;
             var options = ReadOptions();
+            var connectionWatch = Stopwatch.StartNew();
             await RunAsync(async token =>
             {
                 var info = await connectionService.TestAsync(options, token);
+                logService.Write(LogOperation.Connection, options.Server, null, connectionWatch.Elapsed, LogOutcome.Success);
                 token.ThrowIfCancellationRequested();
                 if (!testOnly)
                 {
@@ -98,7 +104,7 @@ namespace TpSqlManager.Forms
                     catch (Exception error) { ShowMessage("Sunucu geçmişi kaydedilemedi: " + error.Message); }
                 }
                 ShowMessage((testOnly ? "Bağlantı testi başarılı: " : "Bağlantı kuruldu: ") + info.Name + " • " + info.Version + " • " + info.Edition + "\r\nNesneler SQL Server kullanıcısının yetkileri kapsamında listelenir.");
-            });
+            }, LogOperation.Connection);
             if (testOnly || session != options) options.Password = null;
         }
 
@@ -161,14 +167,14 @@ namespace TpSqlManager.Forms
             });
         }
 
-        private async Task RunAsync(Func<CancellationToken, Task> operation)
+        private async Task RunAsync(Func<CancellationToken, Task> operation, LogOperation logOperation = LogOperation.AppError)
         {
             if (busy) return;
             busy = true; UpdateControls();
             var watch = Stopwatch.StartNew();
             try { await operation(lifetime.Token); }
-            catch (OperationCanceledException) { if (!IsDisposed) ShowMessage("İşlem iptal edildi."); }
-            catch (Exception error) { if (!IsDisposed) ShowMessage(SqlErrorFormatter.Format(error)); }
+            catch (OperationCanceledException) { logService.Write(logOperation, session?.Server ?? serverBox.Text, null, watch.Elapsed, LogOutcome.Cancelled); if (!IsDisposed) ShowMessage("İşlem iptal edildi."); }
+            catch (Exception error) { logService.Write(logOperation, session?.Server ?? serverBox.Text, null, watch.Elapsed, LogOutcome.Failure, (error as System.Data.SqlClient.SqlException)?.Number); if (!IsDisposed) ShowMessage(SqlErrorFormatter.Format(error)); }
             finally
             {
                 busy = false;
@@ -181,6 +187,7 @@ namespace TpSqlManager.Forms
             if (managementDialogOpen || managementService.IsBusy) { ShowMessage("Yönetim işlemi/penceresi açıkken bağlantı kesilemez."); return; }
             if (busy) { lifetime.Cancel(); ShowMessage("İptal ediliyor…"); return; }
             if (!ConfirmDisconnect()) return;
+            if (session != null) logService.Write(LogOperation.Connection, session.Server, null, TimeSpan.Zero, LogOutcome.Success);
             InvalidateQuerySessions();
             lifetime.Cancel(); lifetime.Dispose(); lifetime = new CancellationTokenSource();
             if (session != null) session.Password = null;

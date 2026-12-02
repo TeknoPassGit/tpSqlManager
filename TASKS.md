@@ -4,7 +4,7 @@
 - GÖREV 02 — Tamamlandı: sekmeli sorgu editörü, bağımsız SQL oturumları, çoklu sonuçlar ve gezgin genişletmeleri. Sonuçlar: REPORT_TASK02.md.
 - GÖREV 03 — Tamamlandı: güvenli Attach/Detach, kopyalarla çalışma, log rebuild ve sorgu oturumu koruması. Sonuçlar: REPORT_TASK03.md.
 - GÖREV 04 — Tamamlandı: tam Backup/Restore, HEADERONLY/FILELISTONLY, WITH MOVE, güçlü onaylar ve sonuç doğrulama. Sonuçlar: REPORT_TASK04.md.
-- GÖREV 05 — Kullanıcı onayı bekleniyor; başlanmadı.
+- GÖREV 05 — Tamamlandı: salt okunur özellikler, CHECKDB, CSV, güvenli loglar, ayarlar ve arayüz kontrolleri. Sonuçlar: REPORT_TASK05.md.
 - GÖREV 06 — Başlanmadı.
 
 ## Ortam
@@ -54,4 +54,15 @@
 - Erişim modu değiştirilmedi; FULL/BULK_LOGGED üzerine restore tail-log gereksinimini atlamamak için engellendi. Sıkıştırma Express'te kapalı; olumlu edisyon matrisi birim testidir.
 - Test veritabanı ve TestResults altında MDF/NDF/LDF/BAK kalmadı; sahiplik kayıtları, görseller ve SQL Server msdb geçmişi korundu. Bu görevde ACL değişikliği yapılmadı.
 - Release EXE: 277.504 bayt (271 KiB); ek harici bağımlılık yok.
-- GÖREV 05'e geçilmedi; kullanıcı onayı bekleniyor.
+- GÖREV 04 tesliminde GÖREV 05 onayı bekleniyordu; kullanıcı onayı sonrası GÖREV 05 tamamlandı.
+
+## GÖREV 05 doğrulaması
+
+- Referans 02cea0b; önceki 87 regresyon ve yeni 30 kontrol: 117 başarılı, 0 başarısız.
+- Debug/Release uygulama ve test derlemeleri: 0 hata, 0 uyarı.
+- Gerçek .\SQL2019 / 15.0.2000.5 Express: metadata, MDF/NDF/LDF, Recovery/Compatibility/Collation, üç yedek türünün geçmişi, tam/fiziksel CHECKDB ve gerçek 7983 yetki reddi doğrulandı.
+- DBCC bozulma sınıfları sentetik girdilerle; iptal deterministik WAITFOR adaptöründe gerçek SqlCommand.Cancel ile test edildi. Fiziksel çoklu monitör/gerçek DPI değişimi ve büyük DBCC taramasının ortasında iptal test edilmedi.
+- CSV/BOM/NULL/kaçış/formül koruması, log sır filtreleme/erişim hatası/retention, geriye uyumlu ayarlar ve ekran dışı konum testleri geçti. Devam eden Backup sırasında Loglar erişimi ve kaydedilmemiş metinler korundu.
+- Test DB ve MDF/NDF/LDF/BAK artığı: 0. Yeni test CSV/log/ayar dosyaları temizlendi. ACL değişikliği ve yeni harici bağımlılık yok.
+- Release EXE 336.896 bayt (329 KiB); bağımsız gizli süreçte normal açılış/kapanış kontrolü geçti.
+- GÖREV 06'ya başlanmadı; kullanıcı onayı bekleniyor.

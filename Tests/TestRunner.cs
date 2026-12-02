@@ -32,6 +32,7 @@ internal static class TestRunner
     [STAThread]
     private static int Main(string[] args)
     {
+        if (args.Contains("--task05-only")) { Application.EnableVisualStyles(); return HealthExtrasTests.Run(args[0]) ? 0 : 1; }
         Directory.CreateDirectory("TestResults");
         Check("Nesne adı güvenli alıntılama", () => Assert(SqlNames.Quote("a]b") == "[a]]b]"));
         Check("Bağlantı dizesi kaçışları ve SQL Authentication", () =>
@@ -148,7 +149,8 @@ internal static class TestRunner
         bool queryTestsSuccess = QueryTests.Run(args.Length > 0 ? args[0] : null);
         bool managementTestsSuccess = ManagementTests.Run(args.Length > 0 ? args[0] : null);
         bool backupTestsSuccess = BackupRestoreTests.Run(args.Length > 0 ? args[0] : null);
+        bool extrasTestsSuccess = HealthExtrasTests.Run(args.Length > 0 ? args[0] : null);
         Console.WriteLine("GÖREV01 SONUÇ: " + passed + " başarılı, " + failed + " başarısız.");
-        return failed == 0 && queryTestsSuccess && managementTestsSuccess && backupTestsSuccess ? 0 : 1;
+        return failed == 0 && queryTestsSuccess && managementTestsSuccess && backupTestsSuccess && extrasTestsSuccess ? 0 : 1;
     }
 }

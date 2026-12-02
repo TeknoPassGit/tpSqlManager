@@ -64,6 +64,7 @@ namespace TpSqlManager.Services
                 }
                 catch (Exception error)
                 {
+                    result.Operation.ErrorNumber = (error as SqlException)?.Number;
                     result.Operation.Detail += "\r\n" + AttachDetachService.DescribeError(error); result.CancelRequested = token.IsCancellationRequested;
                     result.Operation.UncertainCommandOutcome = IsUncertain(error) || token.IsCancellationRequested;
                     if (result.Operation.Dispatched) await VerifyBackupOutcomeAsync(options, result, true, progress).ConfigureAwait(false);
@@ -96,7 +97,7 @@ namespace TpSqlManager.Services
                         progress?.Report(new ManagementProgress { Message = "Yedek medyası VERIFYONLY ile doğrulanıyor…" });
                         await VerifyOnlyAsync(options, result.Path, result.Set.Position, progress, verificationToken).ConfigureAwait(false); result.VerificationStatus = ManagementStatus.Succeeded;
                     }
-                    catch (Exception error) { result.VerificationStatus = IsUncertain(error) ? ManagementStatus.Unknown : ManagementStatus.Failed; result.Operation.Detail += "\r\nVERIFYONLY: " + AttachDetachService.DescribeError(error); }
+                    catch (Exception error) { result.Operation.ErrorNumber = (error as SqlException)?.Number; result.VerificationStatus = IsUncertain(error) ? ManagementStatus.Unknown : ManagementStatus.Failed; result.Operation.Detail += "\r\nVERIFYONLY: " + AttachDetachService.DescribeError(error); }
                 }
                 if (!result.BackupCompleted && result.VerificationStatus != ManagementStatus.Succeeded) { result.Operation.Status = ManagementStatus.Unknown; result.Operation.Detail += "\r\nYedek seti görüldü fakat yanıt kaybı sonrası tam sonuç ispatlanamadı."; }
                 else { result.Operation.Status = ManagementStatus.Succeeded; result.Operation.Verified = true; result.BackupCompleted = true; }
@@ -180,6 +181,7 @@ namespace TpSqlManager.Services
                 }
                 catch (Exception error)
                 {
+                    result.Operation.ErrorNumber = (error as SqlException)?.Number;
                     result.Operation.Detail += "\r\n" + AttachDetachService.DescribeError(error); result.CancelRequested = token.IsCancellationRequested; result.Operation.UncertainCommandOutcome = IsUncertain(error) || token.IsCancellationRequested;
                     if (result.Operation.Dispatched) await VerifyRestoreOutcomeAsync(options, result).ConfigureAwait(false);
                     else result.Operation.Status = error is OperationCanceledException ? ManagementStatus.Cancelled : ManagementStatus.Failed;

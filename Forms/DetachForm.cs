@@ -63,7 +63,7 @@ namespace TpSqlManager.Forms
                 preview.Text = AttachDetachService.DetachSql(database) + "\r\n\r\n-- KILL, SINGLE_USER veya ROLLBACK IMMEDIATE uygulanmaz.\r\n-- Dosyalar silinmez; erişim modu değiştirilmez.";
                 Details.Text = "Sunucu: " + options.Server + "\r\nVeritabanı: " + database + " • " + snapshot.State + " • " + snapshot.AccessMode + "\r\nAktif bağlantı: " + snapshot.Connections.Count + ". Dış oturumlar zorla kapatılmaz. Uygulama oturumları ancak ayrı onayla kapatılır; sorgu metinleri korunur.";
             }
-            catch (Exception error) { if (!IsDisposed && version == loadVersion) { snapshot = null; Details.Text = AttachDetachService.DescribeError(error); } }
+            catch (Exception error) { if (!IsDisposed && version == loadVersion) { snapshot = null; ShowFailure(error); } }
             finally { if (!IsDisposed && version == loadVersion) { loading = false; ActionButton.Enabled = snapshot != null && snapshot.DatabaseId > 4; } }
         }
         private async Task DetachAsync()
@@ -78,7 +78,7 @@ namespace TpSqlManager.Forms
                 if (LastResult.Status == ManagementStatus.Succeeded) { connections.Rows.Clear(); queryTabs.Text = "Detach doğrulandı. Onaylanan uygulama oturumları kapatıldı; sorgu metinleri sekmelerde korundu. Bu listede artık eski aktif bağlantı bilgisi gösterilmez."; }
                 if (completed != null) await completed(LastResult);
             }
-            catch (Exception error) { Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; if (LastResult?.Status == ManagementStatus.Succeeded || LastResult?.Status == ManagementStatus.Unknown) ActionButton.Enabled = false; }
         }
         private async Task VerifyAsync()

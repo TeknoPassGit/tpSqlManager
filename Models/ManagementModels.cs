@@ -53,6 +53,7 @@ namespace TpSqlManager.Models
     public enum ManagementStatus { Succeeded, Failed, Cancelled, Unknown }
     public sealed class ManagementResult
     {
+        public int? ErrorNumber { get; set; }
         public ManagementStatus Status { get; set; }
         public string Database { get; set; }
         public string Detail { get; set; }

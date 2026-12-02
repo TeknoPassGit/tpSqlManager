@@ -56,6 +56,7 @@ namespace TpSqlManager.Forms
                 Execution = new QueryExecutionService(session, database, serverSession)
             };
             var tab = new TabPage { BackColor = Surface, Tag = document };
+            document.Editor.TextBox.Font = new Font("Consolas", appSettings.EditorFontSize);
             tab.Controls.Add(document.Editor);
             document.Editor.ContentChanged += (s, e) => { tab.Text = document.Title; };
             document.Editor.Sql = sql; tab.Text = document.Title;
@@ -95,6 +96,7 @@ namespace TpSqlManager.Forms
             newQueryButton.Enabled = session != null;
             executeButton.Enabled = valid && !document.Running;
             cancelQueryButton.Enabled = document != null && document.Running;
+            csvButton.Enabled = document != null && !document.Running && document.Result?.Tables.Count > 0;
             databaseBox.Enabled = session != null && !busy && (document == null || (!document.Running && !document.Invalidated));
             queryTimeoutBox.Enabled = rowLimitBox.Enabled = document == null || !document.Running;
         }
@@ -123,6 +125,7 @@ namespace TpSqlManager.Forms
             catch (Exception error) { document.Result = new QueryResult { Finished = DateTime.Now, Status = "Başarısız" }; document.Result.Messages.Add(SqlErrorFormatter.Format(error)); }
             finally
             {
+                if (document.Result != null) logService.Write(LogOperation.Query, document.Server, document.Database, document.Result.Duration, document.Result.Status == "Başarılı" ? LogOutcome.Success : document.Result.Status == "İptal edildi" ? LogOutcome.Cancelled : LogOutcome.Failure, document.Result.ErrorNumber);
                 document.Running = false; document.Cancellation.Dispose(); document.Cancellation = null;
                 if (!IsDisposed && !document.Editor.IsDisposed)
                 {

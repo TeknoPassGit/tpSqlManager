@@ -79,7 +79,7 @@ namespace TpSqlManager.Forms
                 try { directories = await service.GetDirectoriesAsync(options, Cancellation.Token); } catch (Exception error) { directories = new ServerDirectories { Source = "Otomatik klasör bulunamadı; manuel yol girin. " + error.Message }; }
                 Details.Text = "Medya: " + media.Families + " aile • " + media.Sets.Count + " backup set. " + directories.Source;
             }
-            catch (Exception error) { if (!IsDisposed) Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { if (!IsDisposed) ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; ActionButton.Enabled = false; }
             if (loadedPath != null) await LoadFilesAsync();
         }
@@ -91,7 +91,7 @@ namespace TpSqlManager.Forms
             if (set.Type != 1 || set.Damaged) { ActionButton.Enabled = false; Details.Text = "Bu yedek türü veya hasarlı yedek restore edilmez. Yalnızca tam veritabanı setini seçin."; UpdatePreview(); return; }
             Cancellation = new CancellationTokenSource(); SetRunning(true);
             try { sourceFiles = await service.ReadFilesAsync(options, loadedPath, set.Position, Cancellation.Token); if (String.IsNullOrWhiteSpace(databaseBox.Text)) databaseBox.Text = set.Database + "_Restore"; ApplyPaths(); }
-            catch (Exception error) { Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; ActionButton.Enabled = sourceFiles != null; }
         }
         private void ApplyPaths()
@@ -144,7 +144,7 @@ namespace TpSqlManager.Forms
                 checkButton.Enabled = restoreResult.Operation.Status == ManagementStatus.Succeeded && checkDbQuery != null;
                 if (completed != null) await completed(restoreResult.Operation);
             }
-            catch (Exception error) { Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; if (restoreResult?.Operation.Status == ManagementStatus.Succeeded || restoreResult?.Operation.Status == ManagementStatus.Unknown) ActionButton.Enabled = false; }
         }
         private async Task RecheckAsync()

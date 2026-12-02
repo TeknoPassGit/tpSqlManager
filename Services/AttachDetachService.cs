@@ -92,6 +92,7 @@ namespace TpSqlManager.Services
                 }
                 catch (Exception error)
                 {
+                    result.ErrorNumber = (error as SqlException)?.Number;
                     result.Detail += "\r\n" + DescribeError(error);
                     result.UncertainCommandOutcome = IsUncertain(error);
                     if (result.Dispatched) result = await VerifyAsync(options, result, true).ConfigureAwait(false);
@@ -135,6 +136,7 @@ namespace TpSqlManager.Services
                 }
                 catch (Exception error)
                 {
+                    result.ErrorNumber = (error as SqlException)?.Number;
                     result.Detail += "\r\n" + DescribeError(error);
                     result.UncertainCommandOutcome = IsUncertain(error);
                     if (result.Dispatched) result = await VerifyAsync(options, result, false).ConfigureAwait(false);

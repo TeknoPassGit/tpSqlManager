@@ -19,12 +19,13 @@ namespace TpSqlManager.Forms
         private Button newQueryButton, executeButton, cancelQueryButton;
         private Button attachButton, detachButton;
         private Button backupButton, restoreButton;
+        private Button healthButton, settingsButton, logsButton, csvButton;
         private NumericUpDown queryTimeoutBox, rowLimitBox;
         private ToolStripStatusLabel rowStatus;
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { DisposeQuerySessions(); if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
+            if (disposing) { DisposeExtras(); DisposeQuerySessions(); if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
             base.Dispose(disposing);
         }
 
@@ -83,7 +84,8 @@ namespace TpSqlManager.Forms
             attachButton = MakeButton("Attach", false); detachButton = MakeButton("Detach", false); toolbar.Controls.Add(attachButton); toolbar.Controls.Add(detachButton);
             backupButton = MakeButton("Backup", false); restoreButton = MakeButton("Restore", false); toolbar.Controls.Add(backupButton); toolbar.Controls.Add(restoreButton);
             refreshButton = MakeButton("Yenile", false); toolbar.Controls.Add(refreshButton);
-            toolbar.Controls.Add(MakeButton("Veritabanı Kontrolü", false)); toolbar.Controls.Add(MakeButton("Ayarlar", false));
+            healthButton = MakeButton("Veritabanı Kontrolü", false); settingsButton = MakeButton("Ayarlar"); logsButton = MakeButton("Loglar");
+            toolbar.Controls.AddRange(new Control[] { healthButton, settingsButton, logsButton });
             layout.Controls.Add(toolbar, 0, 3);
             mainSplit = new SplitContainer { Dock = DockStyle.Fill, BackColor = Background, SplitterWidth = 7, Size = new Size(1200, 460), SplitterDistance = 285, Panel1MinSize = 210, Panel2MinSize = 380 };
             explorer = new TreeView { Dock = DockStyle.Fill, BackColor = Surface, ForeColor = TextColor, BorderStyle = BorderStyle.None, HideSelection = false, ItemHeight = 29, ShowLines = false, FullRowSelect = true };
@@ -109,6 +111,7 @@ namespace TpSqlManager.Forms
             messagesTab.Controls.Add(messages); results.TabPages.Add(messagesTab);
             var resultTab = new TabPage("Sonuçlar");
             resultSets = new TabControl { Dock = DockStyle.Fill }; resultTab.Controls.Add(resultSets);
+            csvButton = MakeButton("CSV olarak kaydet…"); csvButton.Dock = DockStyle.Top; resultTab.Controls.Add(csvButton);
             results.TabPages.Add(resultTab); workSplit.Panel2.Controls.Add(results); layout.Controls.Add(mainSplit, 0, 4);
             var status = new StatusStrip { Dock = DockStyle.Fill, BackColor = Background, ForeColor = TextColor, SizingGrip = true };
             connectionStatus = new ToolStripStatusLabel("● Bağlı değil"); serverStatus = new ToolStripStatusLabel("Sunucu: —"); databaseStatus = new ToolStripStatusLabel("Veritabanı: —"); durationStatus = new ToolStripStatusLabel("Süre: —");

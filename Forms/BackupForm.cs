@@ -23,10 +23,11 @@ namespace TpSqlManager.Forms
         private BackupRestoreResult backupResult;
         private bool loading;
         private int loadVersion;
-        public BackupForm(ConnectionOptions connection, ServerInfo info, BackupRestoreService backupService, DatabaseInfo[] databases, string selected)
+        private readonly string defaultFolder;
+        public BackupForm(ConnectionOptions connection, ServerInfo info, BackupRestoreService backupService, DatabaseInfo[] databases, string selected, string defaultBackupFolder = "")
             : base("Yedek Al", connection.Server, info.Version + " • " + info.Edition)
         {
-            options = connection; server = info; service = backupService;
+            options = connection; server = info; service = backupService; defaultFolder = defaultBackupFolder;
             var page = new TabPage("Tam veritabanı yedeği") { BackColor = Background, ForeColor = Ink }; var sqlPage = new TabPage("SQL önizleme") { BackColor = Background, ForeColor = Ink };
             ContentTabs.TabPages.AddRange(new[] { page, sqlPage });
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 6, ColumnCount = 1, Padding = new Padding(10) };
@@ -61,10 +62,11 @@ namespace TpSqlManager.Forms
                 var snapshot = await new AttachDetachService().InspectAsync(options, database, CancellationToken.None); var dirs = await service.GetDirectoriesAsync(options, CancellationToken.None);
                 if (IsDisposed || version != loadVersion || databaseBox.SelectedItem?.ToString() != database) return;
                 sizeLabel.Text = "Veritabanı dosya boyutu: " + ((snapshot?.Files.Sum(f => f.Size ?? 0) ?? 0) / 1048576.0).ToString("N2") + " MiB • Recovery: " + snapshot?.RecoveryModel;
-                pathBox.Text = String.IsNullOrEmpty(dirs.Data) ? "" : Path.Combine(dirs.Data, BackupSql.SuggestedFileName(database, DateTime.Now));
+                string folder = String.IsNullOrWhiteSpace(defaultFolder) ? dirs.Data : defaultFolder;
+                pathBox.Text = String.IsNullOrEmpty(folder) ? "" : Path.Combine(folder, BackupSql.SuggestedFileName(database, DateTime.Now));
                 Details.Text = "Hedef klasör önerisi: " + dirs.Source + ". BAK hedefini inceleyin; istediğiniz sunucu klasörünü seçebilirsiniz.";
             }
-            catch (Exception error) { if (!IsDisposed && version == loadVersion) { sizeLabel.Text = "Boyut doğrulanamadı"; Details.Text = AttachDetachService.DescribeError(error); } }
+            catch (Exception error) { if (!IsDisposed && version == loadVersion) { sizeLabel.Text = "Boyut doğrulanamadı"; ShowFailure(error); } }
             finally { if (version == loadVersion) { loading = false; if (!IsDisposed) ActionButton.Enabled = true; } }
         }
         private async Task BackupAsync()
@@ -94,12 +96,13 @@ namespace TpSqlManager.Forms
                 if (Confirmation("TAM YEDEK\r\nSunucu: " + options.Server + "\r\nVeritabanı: " + request.Database + "\r\nBAK: " + request.Path + "\r\nYedekleme başlatılsın mı?", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
                 request.Confirmed = true; backupResult = await service.BackupAsync(options, request, ProgressReporter(), Cancellation.Token); ShowBackupResult();
             }
-            catch (Exception error) { Details.Text = AttachDetachService.DescribeError(error); }
+            catch (Exception error) { ShowFailure(error); }
             finally { SetRunning(false); Cancellation.Dispose(); Cancellation = null; if (backupResult?.Operation.Status == ManagementStatus.Unknown) ActionButton.Enabled = false; }
         }
         private void ShowBackupResult()
         {
             ShowResult(backupResult.Operation);
+            if (backupResult.VerificationStatus.HasValue) Logger?.Write(LogOperation.Verify, options.Server, backupResult.Operation.Database, backupResult.Operation.Duration, LogService.Outcome(backupResult.VerificationStatus.Value), backupResult.Operation.ErrorNumber);
             Details.Text = "Yedek: " + BackupSql.StatusLabel(backupResult.Operation.Status) + " • VERIFYONLY: " + BackupSql.StatusLabel(backupResult.VerificationStatus) + " • " + backupResult.Operation.Duration.TotalSeconds.ToString("0.00") + " sn\r\nBAK: " + backupResult.Path + "\r\nBoyut: " + (backupResult.FileSize.HasValue ? (backupResult.FileSize.Value / 1048576.0).ToString("N2") + " MiB" : "Doğrulanamadı") + "\r\n" + Details.Text;
             VerifyButton.Visible = backupResult.Operation.Status == ManagementStatus.Unknown || (backupResult.VerificationStatus.HasValue && backupResult.VerificationStatus != ManagementStatus.Succeeded);
             VerifyButton.Text = backupResult.Operation.Status == ManagementStatus.Unknown ? "Durumu yeniden sorgula" : "VERIFYONLY tekrar";
