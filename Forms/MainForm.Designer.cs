@@ -18,6 +18,7 @@ namespace TpSqlManager.Forms
         private TabControl editorTabs, results, resultSets;
         private Button newQueryButton, executeButton, cancelQueryButton;
         private Button attachButton, detachButton;
+        private Button backupButton, restoreButton;
         private NumericUpDown queryTimeoutBox, rowLimitBox;
         private ToolStripStatusLabel rowStatus;
 
@@ -80,7 +81,7 @@ namespace TpSqlManager.Forms
             var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
             newQueryButton = MakeButton("Yeni Sorgu"); toolbar.Controls.Add(newQueryButton);
             attachButton = MakeButton("Attach", false); detachButton = MakeButton("Detach", false); toolbar.Controls.Add(attachButton); toolbar.Controls.Add(detachButton);
-            foreach (var caption in new[] { "Backup", "Restore" }) toolbar.Controls.Add(MakeButton(caption, false));
+            backupButton = MakeButton("Backup", false); restoreButton = MakeButton("Restore", false); toolbar.Controls.Add(backupButton); toolbar.Controls.Add(restoreButton);
             refreshButton = MakeButton("Yenile", false); toolbar.Controls.Add(refreshButton);
             toolbar.Controls.Add(MakeButton("Veritabanı Kontrolü", false)); toolbar.Controls.Add(MakeButton("Ayarlar", false));
             layout.Controls.Add(toolbar, 0, 3);

@@ -51,12 +51,13 @@ namespace TpSqlManager.Forms
                 string action = pair[1]; menu.Items.Add(pair[0], null, async (s, e) => await TableActionAsync(action));
             }
             var detachItem = menu.Items.Add("Detach…", null, (s, e) => OpenDetach());
+            var backupItem = menu.Items.Add("Yedek Al…", null, (s, e) => OpenBackup());
             menu.Opening += (s, e) =>
             {
                 bool table = explorer.SelectedNode?.Tag is TableInfo;
                 var database = explorer.SelectedNode?.Tag as DatabaseInfo;
-                foreach (ToolStripItem item in menu.Items) item.Visible = item == detachItem ? database != null && !database.IsSystem : table;
-                e.Cancel = session == null || busy || managementDialogOpen || (!table && (database == null || database.IsSystem));
+                foreach (ToolStripItem item in menu.Items) item.Visible = item == detachItem ? database != null && !database.IsSystem : item == backupItem ? database != null && database.Name != "tempdb" && database.State == "ONLINE" : table;
+                e.Cancel = session == null || busy || managementDialogOpen || (!table && (database == null || database.Name == "tempdb"));
             };
             explorer.ContextMenuStrip = menu;
             explorer.NodeMouseClick += (s, e) => { if (e.Button == MouseButtons.Right) explorer.SelectedNode = e.Node; };

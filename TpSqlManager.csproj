@@ -40,6 +40,9 @@
     <Compile Include="Forms\AttachForm.cs"><SubType>Form</SubType></Compile>
     <Compile Include="Forms\DetachForm.cs"><SubType>Form</SubType></Compile>
     <Compile Include="Forms\MainForm.Management.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="Services\ManagementOperationGate.cs" /><Compile Include="Models\BackupRestoreModels.cs" /><Compile Include="Helpers\BackupSql.cs" />
+    <Compile Include="Services\BackupRestoreService.cs" /><Compile Include="Services\BackupRestoreService.Metadata.cs" />
+    <Compile Include="Forms\BackupForm.cs"><SubType>Form</SubType></Compile><Compile Include="Forms\RestoreForm.cs"><SubType>Form</SubType></Compile>
     <None Include="App.config" /><None Include="app.manifest" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

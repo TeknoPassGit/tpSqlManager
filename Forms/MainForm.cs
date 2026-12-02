@@ -43,7 +43,7 @@ namespace TpSqlManager.Forms
             InitializeManagement();
             FormClosing += (s, e) =>
             {
-                if (managementDialogOpen || managementService.IsBusy) { MessageBox.Show(this, "Attach/Detach işlemi veya penceresi açık. Önce yönetim penceresinde işlemin sonucunu doğrulayın ve pencereyi kapatın.", "Yönetim işlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning); e.Cancel = true; return; }
+                if (managementDialogOpen || managementService.IsBusy) { MessageBox.Show(this, "Attach/Detach/Backup/Restore işlemi veya penceresi açık. Önce yönetim penceresinde işlemin sonucunu doğrulayın ve pencereyi kapatın.", "Yönetim işlemi", MessageBoxButtons.OK, MessageBoxIcon.Warning); e.Cancel = true; return; }
                 if (!ConfirmAllDocuments()) { e.Cancel = true; return; }
                 DisposeQuerySessions(); lifetime.Cancel(); if (session != null) session.Password = null; passwordBox.Clear();
             };

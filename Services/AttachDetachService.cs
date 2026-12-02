@@ -14,9 +14,8 @@ namespace TpSqlManager.Services
 {
     public sealed class AttachDetachService
     {
-        private int running;
         private readonly Func<SqlCommand, CancellationToken, Task> execute;
-        public bool IsBusy { get { return Volatile.Read(ref running) != 0; } }
+        public bool IsBusy { get { return ManagementOperationGate.IsBusy; } }
         public AttachDetachService(Func<SqlCommand, CancellationToken, Task> commandExecutor = null)
         { execute = commandExecutor ?? (async (command, token) => { await command.ExecuteNonQueryAsync(token).ConfigureAwait(false); }); }
 
@@ -40,8 +39,8 @@ namespace TpSqlManager.Services
 
         private Task<ManagementResult> Start(Func<Task<ManagementResult>> operation)
         {
-            if (Interlocked.CompareExchange(ref running, 1, 0) != 0) throw new InvalidOperationException("Başka bir Attach/Detach işlemi sürüyor.");
-            return Task.Run(async () => { try { return await operation().ConfigureAwait(false); } finally { Interlocked.Exchange(ref running, 0); } });
+            var lease = ManagementOperationGate.Enter();
+            return Task.Run(async () => { using (lease) return await operation().ConfigureAwait(false); });
         }
         public Task<ManagementResult> AttachAsync(ConnectionOptions options, AttachRequest request, IProgress<ManagementProgress> progress, CancellationToken token)
         {
@@ -154,14 +153,14 @@ namespace TpSqlManager.Services
                 {
                     command.CommandTimeout = options.Timeout;
                     command.CommandText = @"IF ISNULL(IS_SRVROLEMEMBER('sysadmin'),0)<>1 RAISERROR(N'Attach/Detach görünürlüğü için sysadmin gerekir; yetkiler değiştirilmedi.',16,1);
-SELECT database_id,state_desc,user_access_desc FROM sys.databases WHERE name=@name;
+SELECT database_id,state_desc,user_access_desc,recovery_model_desc,compatibility_level,name FROM sys.databases WHERE name=@name;
 SELECT type,physical_name,CONVERT(bigint,size)*8192,name,file_id FROM sys.master_files WHERE database_id=DB_ID(@name) ORDER BY file_id;
 SELECT DISTINCT spid,RTRIM(loginame),RTRIM(hostname),RTRIM(program_name),RTRIM(status),CONVERT(int,open_tran) FROM sys.sysprocesses WHERE dbid=DB_ID(@name) AND spid<>@@SPID;";
                     command.Parameters.Add("@name", SqlDbType.NVarChar, 128).Value = database;
                     using (var reader = await command.ExecuteReaderAsync(token).ConfigureAwait(false))
                     {
                         if (!await reader.ReadAsync(token).ConfigureAwait(false)) return null;
-                        var result = new DetachInfo { Database = database, DatabaseId = reader.GetInt32(0), State = reader.GetString(1), AccessMode = reader.GetString(2) };
+                        var result = new DetachInfo { Database = reader.GetString(5), DatabaseId = reader.GetInt32(0), State = reader.GetString(1), AccessMode = reader.GetString(2), RecoveryModel = reader.GetString(3), CompatibilityLevel = reader.GetByte(4) };
                         await reader.NextResultAsync(token).ConfigureAwait(false);
                         while (await reader.ReadAsync(token).ConfigureAwait(false)) result.Files.Add(new DatabaseFile { Kind = reader.GetByte(0) == 1 ? DatabaseFileKind.LDF : (reader.GetInt32(4) == 1 ? DatabaseFileKind.MDF : DatabaseFileKind.NDF), Path = reader.GetString(1), Size = reader.GetInt64(2), LogicalName = reader.GetString(3) });
                         await reader.NextResultAsync(token).ConfigureAwait(false);

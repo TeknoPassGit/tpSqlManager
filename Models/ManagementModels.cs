@@ -37,6 +37,8 @@ namespace TpSqlManager.Models
         public int DatabaseId { get; set; }
         public string State { get; set; }
         public string AccessMode { get; set; }
+        public string RecoveryModel { get; set; }
+        public int CompatibilityLevel { get; set; }
         public List<DatabaseFile> Files { get; } = new List<DatabaseFile>();
         public List<DatabaseConnectionInfo> Connections { get; } = new List<DatabaseConnectionInfo>();
     }
@@ -46,6 +48,7 @@ namespace TpSqlManager.Models
         public long CopiedBytes { get; set; }
         public long TotalBytes { get; set; }
         public bool Copying { get; set; }
+        public double? PercentComplete { get; set; }
     }
     public enum ManagementStatus { Succeeded, Failed, Cancelled, Unknown }
     public sealed class ManagementResult

@@ -14,7 +14,8 @@ namespace TpSqlManager.Helpers
             if (String.IsNullOrWhiteSpace(path) || path.IndexOfAny(new[] { '\0', '\r', '\n' }) >= 0) throw new ArgumentException("Dosya yolu boş veya geçersiz.");
             string value = path.Trim().Replace('/', '\\');
             if (!IsUnc(value) && !Regex.IsMatch(value, @"^[A-Za-z]:\\")) throw new ArgumentException("Tam sunucu yolu girin: C:\\Veri\\Dosya.mdf veya \\\\sunucu\\paylaşım\\Dosya.mdf.");
-            return System.IO.Path.GetFullPath(value).TrimEnd('\\');
+            string full = System.IO.Path.GetFullPath(value);
+            return full.Length == System.IO.Path.GetPathRoot(full).Length ? full : full.TrimEnd('\\');
         }
         public static void ValidateDatabaseName(string database)
         {

@@ -147,7 +147,8 @@ internal static class TestRunner
         });
         bool queryTestsSuccess = QueryTests.Run(args.Length > 0 ? args[0] : null);
         bool managementTestsSuccess = ManagementTests.Run(args.Length > 0 ? args[0] : null);
+        bool backupTestsSuccess = BackupRestoreTests.Run(args.Length > 0 ? args[0] : null);
         Console.WriteLine("GÖREV01 SONUÇ: " + passed + " başarılı, " + failed + " başarısız.");
-        return failed == 0 && queryTestsSuccess && managementTestsSuccess ? 0 : 1;
+        return failed == 0 && queryTestsSuccess && managementTestsSuccess && backupTestsSuccess ? 0 : 1;
     }
 }

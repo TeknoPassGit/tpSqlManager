@@ -17,6 +17,9 @@ namespace TpSqlManager.Forms
         protected bool Running;
         protected CancellationTokenSource Cancellation;
         protected ManagementResult LastResult;
+        private readonly System.Windows.Forms.Timer elapsedTimer;
+        private readonly System.Diagnostics.Stopwatch elapsed = new System.Diagnostics.Stopwatch();
+        private string progressMessage = "Hazır";
         public Func<string, MessageBoxButtons, DialogResult> Confirmation { get; set; }
         protected static readonly Color Surface = Color.FromArgb(27, 37, 53), Background = Color.FromArgb(17, 24, 39), Ink = Color.FromArgb(225, 232, 242);
         protected ManagementFormBase(string title, string server, string version)
@@ -37,7 +40,9 @@ namespace TpSqlManager.Forms
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, Margin = Padding.Empty };
             CancelButtonControl = ButtonFor("İptal / Kapat"); ActionButton = ButtonFor(title); VerifyButton = ButtonFor("Durumu yeniden sorgula"); VerifyButton.Visible = false;
             actions.Controls.AddRange(new Control[] { CancelButtonControl, ActionButton, VerifyButton }); LayoutRoot.Controls.Add(actions, 0, 4);
-            CancelButtonControl.Click += (s, e) => { if (Running) { Cancellation?.Cancel(); ProgressText.Text = "İptal istendi; sunucu sonucu doğrulanacak…"; } else Close(); };
+            CancelButtonControl.Click += (s, e) => { if (Running) { Cancellation?.Cancel(); progressMessage = "İptal talebi gönderildi; sunucu sonucu doğrulanacak…"; ProgressText.Text = progressMessage; } else Close(); };
+            elapsedTimer = new System.Windows.Forms.Timer { Interval = 1000 };
+            elapsedTimer.Tick += (s, e) => { if (Running) ProgressText.Text = progressMessage + " • " + elapsed.Elapsed.TotalSeconds.ToString("0") + " sn"; };
             FormClosing += (s, e) =>
             {
                 if (!Running) return;
@@ -57,8 +62,10 @@ namespace TpSqlManager.Forms
             return new Progress<ManagementProgress>(value =>
             {
                 if (IsDisposed || !Running) return;
-                ProgressText.Text = value.Message;
-                if (value.Copying && value.TotalBytes > 0)
+                progressMessage = value.Message; ProgressText.Text = value.Message;
+                if (value.PercentComplete.HasValue)
+                { Progress.Style = ProgressBarStyle.Blocks; Progress.Value = (int)Math.Max(0, Math.Min(100, value.PercentComplete.Value)); }
+                else if (value.Copying && value.TotalBytes > 0)
                 {
                     Progress.Style = ProgressBarStyle.Blocks; Progress.Value = (int)Math.Min(100, value.CopiedBytes * 100.0 / value.TotalBytes);
                     ProgressText.Text += "  " + (value.CopiedBytes / 1048576.0).ToString("0.0") + "/" + (value.TotalBytes / 1048576.0).ToString("0.0") + " MiB";
@@ -69,7 +76,9 @@ namespace TpSqlManager.Forms
         protected void SetRunning(bool value)
         {
             Running = value; ActionButton.Enabled = !value; ContentTabs.Enabled = !value; VerifyButton.Enabled = !value;
+            if (value) { elapsed.Restart(); elapsedTimer.Start(); progressMessage = "İşlem sürüyor…"; ProgressText.Text = progressMessage; } else { elapsedTimer.Stop(); elapsed.Stop(); }
             Progress.Visible = value; if (value) Progress.Style = ProgressBarStyle.Marquee;
+            if (!value && LastResult == null) ProgressText.Text = "Hazır";
             CancelButtonControl.Text = value ? "İptal iste" : "Kapat";
         }
         protected void ShowResult(ManagementResult result)
@@ -79,5 +88,6 @@ namespace TpSqlManager.Forms
             Details.Text = status + " • " + result.Database + " • " + result.Duration.TotalSeconds.ToString("0.00") + " sn\r\n" + result.Detail + "\r\nDosyalar:\r\n" + String.Join("\r\n", result.EffectiveFiles.ConvertAll(f => f.Path));
             ProgressText.Text = status; VerifyButton.Visible = result.Status == ManagementStatus.Unknown;
         }
+        protected override void Dispose(bool disposing) { if (disposing) elapsedTimer?.Dispose(); base.Dispose(disposing); }
     }
 }

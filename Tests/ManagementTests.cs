@@ -145,7 +145,7 @@ internal static class ManagementTests
             });
             Check("18-20 özel veritabanı adı, Türkçe/boşluk/tek tırnaklı yollar", () =>
             {
-                var req = multi.Request(name: "TpSqlManager_Test_Özel ]; DROP TABLE x;--"); ownedDatabases.Add(req.Database);
+                var req = multi.Request(name: "TpSqlManager_Test_Özel ]; DROP TABLE x;--_" + Guid.NewGuid().ToString("N")); ownedDatabases.Add(req.Database);
                 var r = Wait(service.AttachAsync(options, req, null, CancellationToken.None)); Success(r); Assert(Convert.ToInt32(Scalar(req.Database, "SELECT COUNT(*) FROM dbo.Probe")) == 1); Success(Wait(service.DetachAsync(options, req.Database, true, null, CancellationToken.None)));
             });
             var clean = Create("Rebuild");

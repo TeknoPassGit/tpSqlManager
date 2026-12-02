@@ -3,5 +3,6 @@
   <ItemGroup><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Drawing"/><Reference Include="System.Windows.Forms"/><ProjectReference Include="..\TpSqlManager.csproj"><Project>{52F09AE1-07A2-4A31-B0BA-4B37622936FA}</Project><Name>TpSqlManager</Name></ProjectReference><Compile Include="TestRunner.cs"/></ItemGroup>
   <ItemGroup><Compile Include="QueryTests.cs" /></ItemGroup>
   <ItemGroup><Compile Include="ManagementTests.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="BackupRestoreTests.cs" /></ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

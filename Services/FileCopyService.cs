@@ -14,6 +14,12 @@ namespace TpSqlManager.Services
     {
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool GetDiskFreeSpaceEx(string directory, out ulong available, out ulong total, out ulong free);
+        public static ulong AvailableBytes(string directory)
+        {
+            ulong available, total, free;
+            if (!GetDiskFreeSpaceEx(ServerFilePaths.Normalize(directory).TrimEnd('\\') + "\\", out available, out total, out free)) throw new IOException("Boş disk alanı doğrulanamadı.", new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()));
+            return available;
+        }
         public async Task<List<DatabaseFile>> CopyAsync(AttachRequest request, ManagementResult result, IProgress<ManagementProgress> progress, CancellationToken token)
         {
             string target = ServerFilePaths.Normalize(request.TargetDirectory);

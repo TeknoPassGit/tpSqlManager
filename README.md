@@ -1,6 +1,6 @@
 # TpSqlManager
 
-TeknoPass için taşınabilir SQL Server yönetim uygulaması. GÖREV 01, 02 ve 03 tamamlandı.
+TeknoPass için taşınabilir SQL Server yönetim uygulaması. GÖREV 01–04 tamamlandı.
 
 ## Çalıştırma
 
@@ -10,7 +10,7 @@ Sunucu adresini yazın veya bulunan yerel örneği seçin. Windows veya SQL Serv
 
 Soldaki veritabanını açınca kullanıcı tabloları yüklenir. Tablo açılınca kolonlar, veri tipleri, NULL/PK bilgileri; Views ve Stored Procedures klasörleri açılınca ilgili nesneler getirilir. Yetkiler nedeniyle görünmeyen nesneler olabilir. Tabloya sağ tıklayarak ilk 100/1000 kayıt ve kayıt sayısını sorgulayabilir, yapıyı inceleyebilir veya SQL şablonu oluşturabilirsiniz. INSERT/UPDATE/DELETE şablonları otomatik çalıştırılmaz. **Yenile** listeyi günceller. Metadata bağlantıları çağrı sonunda kapatılır; her sorgu sekmesi ise kendi fiziksel SQL oturumunu sekme kapanana veya sunucu bağlantısı kesilene kadar korur. Ağ kesintisi bir sonraki işlemde tespit edilir; kaybolan sorgu oturumu otomatik yeniden açılmaz.
 
-Parolalar diske yazılmaz. Bağlantı bilgileri etkin oturumlar için bellekte tutulur. Son on başarılı sunucu adresi `%LOCALAPPDATA%\TeknoPass\TpSqlManager\servers.json` içinde saklanır. Backup/Restore ve sağlık kontrolü araçları henüz etkin değildir.
+Parolalar diske yazılmaz. Bağlantı bilgileri etkin oturumlar için bellekte tutulur. Son on başarılı sunucu adresi `%LOCALAPPDATA%\TeknoPass\TpSqlManager\servers.json` içinde saklanır. Sağlık kontrolü ve Ayarlar araçları henüz etkin değildir.
 
 ## Attach ve Detach
 
@@ -31,6 +31,30 @@ MDF'nin dosya listesi salt okunur olarak kontrol edilir. Eksik NDF/LDF, bağlı 
 Dış aktif bağlantılar zorla sonlandırılmaz. Bu sürümde KILL, SINGLE_USER veya ROLLBACK IMMEDIATE seçeneği yoktur; erişim modu değiştirilmez. Aktif bağlantılar sürüyorsa detach reddedilir. İşlem sp_detach_db ile yapılır; dosyalar silinmez. Sonrasında sunucudan ayrılma doğrulanır; dosya yolları sonuç alanından Ctrl+A/C ile veya tablodan Ctrl+C ile kopyalanabilir.
 
 Attach/Detach asenkrondur ve aynı anda ikinci yönetim işlemi başlatılamaz. SQL aşamasında yapay yüzde yerine belirsiz ilerleme göstergesi kullanılır. Zaman aşımı/yanıt kaybında sunucu bağımsız bağlantıyla yeniden sorgulanır. Sonuç doğrulanamazsa **BELİRSİZ** gösterilir, işlem düğmesi kilitlenir; **Durumu yeniden sorgula** yalnızca okuma yapar. Otomatik işlem tekrarı yoktur. İşlem sürerken kapanış isteği uyarı verir; iptal istenebilir ancak doğrulama tamamlanana kadar yönetim penceresi açık kalır.
+
+## Backup ve Restore
+
+Bu sürüm Backup/Restore için güvenilir dosya sahipliği, sunucu durumu ve msdb geçmişi kontrolleri nedeniyle **sysadmin** gerektirir. Uygulama yetki veya NTFS izni vermez. Yönetim bağlantısı master üzerinden açılır. Attach/Detach/Backup/Restore ortak işlem kilidi kullanır; aynı anda ikinci yönetim işlemi başlatılamaz. Normal sorgu oturumları ayrı kalır.
+
+**Yedek Al:** araç çubuğundan veya veritabanına sağ tıklayarak açın. Yalnızca tam veritabanı yedeği alınır. COPY_ONLY ve CHECKSUM varsayılan seçilidir; sıkıştırma desteklenen sürüm/edisyonlarda açılabilir, Express/Web'de kapalıdır. Dosya adı `VeritabaniAdi_yyyyMMdd_HHmmss.bak` olarak önerilir; ilk klasör önerisi sunucunun veri klasörüdür, istediğiniz yedek klasörünü seçebilirsiniz. SQL önizlemesindeki dosya ve seçenekleri inceleyin.
+
+Mevcut BAK dosyasında varsayılan davranış yazmamak ve yeni ad önermektir. Önceki setleri koruyarak eklemek istiyorsanız **Mevcut medyaya yeni backup set ekle** seçeneğini işaretleyin ve ayrıca onaylayın. INIT/FORMAT gönderilmez; mevcut setleri silen bir medya yenileme seçeneği sunulmaz. İstemciden yeni olduğu doğrulanan hedef CreateNew ile ayrılır. İşlem başarısızsa boş/kısmi dosyalar da otomatik silinmez. Dosya varlığı güvenilir doğrulanamıyorsa ayrı uyarı ve onay istenir.
+
+**Sonrasında VERIFYONLY** seçeneği medyayı denetler. Backup ve VERIFYONLY sonuçları ayrı gösterilir; doğrulama hatası yedek komutunun hatası gibi sunulmaz. VERIFYONLY gerçek restore veya DBCC CHECKDB yerine geçmez. Tamamlanınca yol, erişilebiliyorsa boyut, süre ve özgün SQL mesajları gösterilir.
+
+**Restore:** BAK yolunu girip **Yedek bilgilerini oku** seçin. Dosya seçmek restore başlatmaz. HEADERONLY ile tüm backup setleri listelenir; seçimdeki `FILE` pozisyonu FILELISTONLY, VERIFYONLY ve RESTORE için doğru kullanılır. Differential/log setleri tanınır fakat restore edilmez. Çok aileli/striped medya ve özel dosya türleri bu sürümde reddedilir. Kaynak sürümü hedef sürümden yeniyse işlem engellenir.
+
+Yeni hedef adı ve dosya yollarını belirleyin. Varsayılan veri/log klasörleri SQL Server'dan, bulunamazsa master dosyalarından önerilir; bulunamazsa manuel yol gerekir. **Yolları öner / uygula** tüm dosyalar için WITH MOVE hedefi oluşturur. Her hedef hücresi ayrı düzenlenebilir. Veritabanı adını değiştirmek elle düzenlediğiniz yolları sessizce değiştirmez; yeniden öneri için düğmeyi kullanın. Tüm yerel hedef klasörleri önceden oluşturulmuş ve erişilebilir olmalıdır. Tekrar hedef, başka veritabanına ait dosya, kaynak BAK'ın kendisi veya bağımsız mevcut dosya hedef olarak reddedilir. Yerelde boş alan kontrol edilir.
+
+Varsayılan yeni veritabanına restore yapılır. **Mevcut veritabanının üzerine restore** kapalı başlar. Üzerine restore için mevcut veritabanı SIMPLE recovery modelinde olmalı; hedef adı elle birebir yazılmalı ve veri kaybı açıkça onaylanmalıdır. Önce hedefin yedeğini alın. FULL/BULK_LOGGED hedeflerde tail-log yedeği gerekebileceği için bu sürüm üzerine restoreyi engeller; tail-log almaz ve gereksinimini atlamaz. Bu durumda yeni veritabanına restore edin veya DBA ile planlayın. Sistem veritabanları hedef olamaz. REPLACE yalnızca bu açık onaylarla üretilir.
+
+İlgili uygulama sorgu oturumlarının kapatılması ayrıca onaylanır; kaydedilmemiş metinler korunur, eski sekmeler geçersiz olur. Diğer veritabanlarının oturumları etkilenmez. Dış aktif bağlantılar zorla kapatılmaz; kaldıklarında restore engellenir. SINGLE_USER/ROLLBACK IMMEDIATE ve erişim modu değişikliği uygulanmaz. Başarısız restore sonrasında uygulama veritabanı veya dosya silmez.
+
+Başarılı restore için ONLINE durum, yeni ve en son msdb restore kaydı, seçilen backup set kimliği/pozisyonu ve dosya eşleşmesi kontrol edilir. Gezgin yenilenir ve hedef seçilir. Dosyalar ve Compatibility Level gösterilir; compatibility otomatik değiştirilmez. **CHECKDB sorgusu aç** yalnızca editöre sorgu ekler; inceleyip F5 ile kendiniz çalıştırın.
+
+İlerleme, SQL Server STATS=5 bilgi mesajlarının gerçek yüzdesinden alınır; yoksa belirsiz gösterge kullanılır. Süre ayrıca güncellenir. İptal isteği kesin iptal sonucu olarak sunulmaz. Zaman aşımı/yanıt kaybında durum bağımsız okunur; doğrulanamazsa BELİRSİZ gösterilir, otomatik tekrar yapılmaz. Backup, benzersiz işlem işaretli set ve gerektiğinde VERIFYONLY ile; restore, ONLINE/geçmiş/dosya bilgileriyle denetlenir. **Durumu yeniden sorgula** salt okunurdur. Büyük medyanın VERIFYONLY denetimi uzun sürebilir; belirsiz sonuç uzlaştırması ilk iptal isteğinden bağımsız devam edebilir.
+
+Uzak sunucuda Windows/UNC yollarını manuel girin. Yerel dosya seçmek aktarım yapmaz; uzak dosya yokluğu ve disk alanı doğrulanmış gibi gösterilmez. Uzak hedeflerin yeni/boş olduğunu bağımsız kontrol ettiğinize dair ayrı onay gerekir. Windows dosya izinleri otomatik değiştirilmez.
 
 ## Sorgu editörü
 
@@ -61,6 +85,6 @@ MSBuild.exe Tests\TpSqlManager.Tests.csproj /t:Build /p:Configuration=Debug
 .\Tests\bin\TpSqlManager.Tests.exe '.\SQL2019'
 ```
 
-Sunucu argümanı verilmezse entegrasyon testleri atlanır. Verildiğinde yalnızca kendi oluşturduğu benzersiz `TpSqlManager_Test_` veritabanlarında yazma/DDL/DBCC/Attach/Detach testleri yapar ve sonunda bu veritabanlarını siler. Diğer veritabanlarına yazmaz. GÖREV 01/02 regresyonları ve GÖREV 03 testleri aynı çalıştırıcıdadır. Attach/Detach testleri sysadmin ve test dosyalarına erişim gerektirir. Veri dosyaları `TestResults/SqlAccess03/task03-<GUID>` altına oluşturulur. Bu klasörde SQL hizmet hesabı ve Windows bağlantı hesabının uygun erişimi önceden sağlanmalıdır; test kodu ACL vermez. Yalnızca oluşturulduğu kaydedilen test dosyaları temizlenir. Görseller, sonuçlar ve sahiplik manifestleri denetim için korunur.
+Sunucu argümanı verilmezse entegrasyon testleri atlanır. Verildiğinde yalnızca kendi oluşturduğu benzersiz `TpSqlManager_Test_` veritabanlarında yazma/DDL/DBCC/Attach/Detach/Backup/Restore testleri yapar ve sonunda bu veritabanlarını siler. Diğer veritabanlarına yazmaz. Önceki 60 regresyon ve yeni Backup/Restore testleri aynı çalıştırıcıdadır. Yönetim testleri sysadmin ve test dosyalarına erişim gerektirir. SQL dosyaları `TestResults/SqlAccess03/task03-<GUID>` ve `task04-<GUID>` köklerinde oluşturulur. Bu klasörde SQL hizmet hesabı ve Windows bağlantı hesabının uygun erişimi önceden sağlanmalıdır; test kodu ACL vermez. Yalnızca oluşturulduğu kaydedilen test dosyaları temizlenir. Görseller, sonuçlar ve sahiplik manifestleri denetim için korunur. SQL Server'ın msdb'ye kendisinin yazdığı backup/restore geçmişi silinmez.
 
-Gerçek SQL Authentication, uzak sunucu/UNC, sertifika ve farklı SQL Server sürümleri için ayrıca doğrulama gerekir. Son rapor REPORT_TASK03.md; önceki raporlar REPORT_TASK01.md ve REPORT_TASK02.md içindedir.
+Gerçek SQL Authentication, uzak sunucu/UNC, sertifika ve farklı SQL Server sürümleri için ayrıca doğrulama gerekir. Son rapor REPORT_TASK04.md; önceki raporlar REPORT_TASK01.md, REPORT_TASK02.md ve REPORT_TASK03.md içindedir.

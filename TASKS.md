@@ -3,8 +3,8 @@
 - GÖREV 01 — Tamamlandı: altyapı, modern ana ekran, bağlantı ve nesne gezgini. Sonuçlar: REPORT_TASK01.md.
 - GÖREV 02 — Tamamlandı: sekmeli sorgu editörü, bağımsız SQL oturumları, çoklu sonuçlar ve gezgin genişletmeleri. Sonuçlar: REPORT_TASK02.md.
 - GÖREV 03 — Tamamlandı: güvenli Attach/Detach, kopyalarla çalışma, log rebuild ve sorgu oturumu koruması. Sonuçlar: REPORT_TASK03.md.
-- GÖREV 04 — Kullanıcı onayı bekleniyor; başlanmadı.
-- GÖREV 05 — Başlanmadı.
+- GÖREV 04 — Tamamlandı: tam Backup/Restore, HEADERONLY/FILELISTONLY, WITH MOVE, güçlü onaylar ve sonuç doğrulama. Sonuçlar: REPORT_TASK04.md.
+- GÖREV 05 — Kullanıcı onayı bekleniyor; başlanmadı.
 - GÖREV 06 — Başlanmadı.
 
 ## Ortam
@@ -42,4 +42,16 @@
 - Son kontrolde kalan test veritabanı: 0; TestResults altında kalan MDF/NDF/LDF ve test-saved dosyası: 0. Görseller/sonuçlar/sahiplik kayıtları tutuldu.
 - Kullanıcı onayıyla yalnızca TestResults\SqlAccess03 klasöründe SQL hizmeti ve Windows bağlantı hesabına test erişimleri verildi. Uygulama/test kaynakları otomatik ACL değişikliği yapmaz.
 - Release EXE: 187.392 bayt (183 KiB); ayrı süreçte açılış/yanıt kontrolü başarılı. Yeni harici bağımlılık yok.
-- GÖREV 04'e başlanmadı; kullanıcı onayı bekleniyor.
+- GÖREV 03 tesliminde GÖREV 04 için onay bekleniyordu; onay sonrası GÖREV 04 tamamlandı.
+
+## GÖREV 04 doğrulaması
+
+- Referans f3aa49e; önceki 60 regresyon korundu.
+- Debug/Release uygulama ve test derlemeleri: 0 hata, 0 uyarı.
+- Son tam tur: 8 + 27 + 25 + 27 = 87 başarılı test grubu, 0 başarısız.
+- Gerçek .\SQL2019 / SQL Server 2019 Express 15.0.2000.5: tam/COPY_ONLY/CHECKSUM backup, VERIFYONLY, çoklu set, çoklu MDF/NDF/LDF, WITH MOVE, yeni ve onaylı SIMPLE hedefe restore doğrulandı.
+- Restore sonrası ONLINE, msdb geçmişi, dosya yolları, Compatibility Level ve veri eşliği kontrol edildi; sorgu metinleri/bağımsız oturumlar korundu.
+- Erişim modu değiştirilmedi; FULL/BULK_LOGGED üzerine restore tail-log gereksinimini atlamamak için engellendi. Sıkıştırma Express'te kapalı; olumlu edisyon matrisi birim testidir.
+- Test veritabanı ve TestResults altında MDF/NDF/LDF/BAK kalmadı; sahiplik kayıtları, görseller ve SQL Server msdb geçmişi korundu. Bu görevde ACL değişikliği yapılmadı.
+- Release EXE: 277.504 bayt (271 KiB); ek harici bağımlılık yok.
+- GÖREV 05'e geçilmedi; kullanıcı onayı bekleniyor.
