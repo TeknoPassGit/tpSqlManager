@@ -4,6 +4,8 @@ TeknoPass teknik destek ekibi için taşınabilir Windows SQL Server yönetim uy
 
 Yayın sonrası checkbox çizim çakışması düzeltmesi güncel çalışma ağacına ve aşağıdaki pakete eklendi. `v1.0.0` etiketi ilk yayını korur; düzeltme ve güncel özetler [REPORT_UI_FIX.md](REPORT_UI_FIX.md) içindedir.
 
+Sağ üst başlığa kullanıcı tarafından sağlanan TeknoPass logosu eklendi; güncel paket bilgileri [REPORT_LOGO.md](REPORT_LOGO.md) içindedir. Logo EXE'ye gömülüdür.
+
 ## Taşınabilir dağıtım
 
 [ZIP paketi](dist/TpSqlManager-1.0.0.zip), [uygulama klasörü](dist/TpSqlManager-1.0.0), [SHA-256 özetleri](dist/SHA256SUMS.txt).

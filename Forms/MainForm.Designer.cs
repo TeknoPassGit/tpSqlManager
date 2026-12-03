@@ -13,6 +13,7 @@ namespace TpSqlManager.Forms
         private Button connectButton, testButton, disconnectButton, refreshButton;
         private TreeView explorer;
         private Label versionLabel;
+        private PictureBox brandLogo;
         private ToolStripStatusLabel connectionStatus, serverStatus, databaseStatus, durationStatus;
         private SplitContainer mainSplit, workSplit;
         private TabControl editorTabs, results, resultSets;
@@ -25,7 +26,7 @@ namespace TpSqlManager.Forms
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { DisposeExtras(); DisposeQuerySessions(); if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
+            if (disposing) { brandLogo?.Image?.Dispose(); DisposeExtras(); DisposeQuerySessions(); if (lifetime != null) lifetime.Cancel(); if (components != null) components.Dispose(); }
             base.Dispose(disposing);
         }
 
@@ -61,7 +62,13 @@ namespace TpSqlManager.Forms
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
             Controls.Add(layout);
             var heading = new Label { Text = "TEKNOPASS  /  SQL Manager", Font = new Font("Segoe UI Semibold", 19F), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
-            layout.Controls.Add(heading, 0, 0);
+            var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = Padding.Empty };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 210));
+            heading.Margin = Padding.Empty;
+            brandLogo = new PictureBox { Dock = DockStyle.Fill, Image = TpSqlManager.Helpers.ProductInfo.CreateLogo(), SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White, Margin = new Padding(8, 4, 0, 4), TabStop = false, AccessibleName = "TeknoPass logosu" };
+            header.Controls.Add(heading, 0, 0); header.Controls.Add(brandLogo, 1, 0);
+            layout.Controls.Add(header, 0, 0);
             var fields = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
             serverBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, FlatStyle = FlatStyle.Flat };
             authenticationBox = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };

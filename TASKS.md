@@ -83,3 +83,9 @@
 - Koyu temadaki checkbox arka planından komşu düğmelerin çizim izleri kopyalanıyordu. Tek opak çizim, sabit arka plan ve temizleme ile giderildi.
 - Canlı pencere pikselleri bağlantı öncesi/sonrası ayrı yakalanarak kontrol edildi; yalnız DrawToBitmap görüntülerine dayanılmadı. Seçim/SQL işlevleri korunur.
 - Debug/Release 0 hata, 0 uyarı; 126 regresyon tekrar geçti. Güncel EXE/ZIP ve SHA256SUMS yenilendi. Ayrıntılar REPORT_UI_FIX.md; v1.0.0 etiketi ilk yayında bırakıldı.
+
+## Kullanıcı isteği — sağ üst TeknoPass logosu
+
+- Sağ üst başlık sütununa verilen kurumsal logo, oranı korunarak eklendi. Kaynak PNG değiştirilmeden EXE'ye gömüldü; harici dosya yolu bağımlılığı yok.
+- Debug/Release 0 hata, 0 uyarı; mevcut hedefli 9 regresyon ve gerçek paket giriş noktası/bağlantı/kapanış kontrolü geçti. Küçük/büyük pencere ve canlı pencere görüntüsü incelendi.
+- Güncel EXE/ZIP/SHA256SUMS yenilendi. Ayrıntılar REPORT_LOGO.md; ilk yayın etiketi korunur.

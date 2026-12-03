@@ -52,6 +52,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" /><Compile Include="Helpers\ProductInfo.cs" /><Compile Include="Forms\AboutForm.cs" />
     <Compile Include="Controls\DarkCheckBox.cs" />
     <EmbeddedResource Include="Resources\SqlDatabase.ico"><LogicalName>TpSqlManager.SqlDatabase.ico</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Resources\TeknoPass.png"><LogicalName>TpSqlManager.TeknoPass.png</LogicalName></EmbeddedResource>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

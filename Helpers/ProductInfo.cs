@@ -12,5 +12,10 @@ namespace TpSqlManager.Helpers
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("TpSqlManager.SqlDatabase.ico"))
             using (var icon = new Icon(stream)) return (Icon)icon.Clone();
         }
+        public static Image CreateLogo()
+        {
+            using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("TpSqlManager.TeknoPass.png"))
+            using (var image = Image.FromStream(stream)) return new Bitmap(image);
+        }
     }
 }
