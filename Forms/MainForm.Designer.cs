@@ -49,7 +49,7 @@ namespace TpSqlManager.Forms
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            Text = "TpSqlManager • TeknoPass"; ClientSize = new Size(1260, 740); MinimumSize = new Size(1000, 660);
+            Text = TpSqlManager.Helpers.ProductInfo.Title; Icon = TpSqlManager.Helpers.ProductInfo.CreateIcon(); ClientSize = new Size(1260, 740); MinimumSize = new Size(1000, 660);
             StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10F);
             BackColor = Background; ForeColor = TextColor; AutoScaleMode = AutoScaleMode.Dpi;
             var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 6, Padding = new Padding(18, 10, 18, 0) };
@@ -75,9 +75,10 @@ namespace TpSqlManager.Forms
             Field(fields, "Süre (sn)", timeoutBox, 85); layout.Controls.Add(fields, 0, 1);
             var actions = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
             connectButton = MakeButton("Bağlan"); testButton = MakeButton("Bağlantıyı test et"); disconnectButton = MakeButton("Bağlantıyı kes"); disconnectButton.Enabled = false;
-            encryptBox = new CheckBox { Text = "Şifrele", AutoSize = true, Margin = new Padding(16, 10, 4, 0) };
-            trustBox = new CheckBox { Text = "Sunucu sertifikasına güven", AutoSize = true, Margin = new Padding(8, 10, 4, 0) };
+            encryptBox = new TpSqlManager.Controls.DarkCheckBox { Text = "Şifrele", AutoSize = true, Margin = new Padding(16, 10, 4, 0) };
+            trustBox = new TpSqlManager.Controls.DarkCheckBox { Text = "Sunucu sertifikasına güven", AutoSize = true, Margin = new Padding(8, 10, 4, 0) };
             actions.Controls.AddRange(new Control[] { connectButton, testButton, disconnectButton, encryptBox, trustBox });
+            var aboutButton = MakeButton("Hakkında"); aboutButton.Click += (s, e) => { using (var form = new AboutForm()) form.ShowDialog(this); }; actions.Controls.Add(aboutButton);
             layout.Controls.Add(actions, 0, 2);
             var toolbar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, AutoScroll = true };
             newQueryButton = MakeButton("Yeni Sorgu"); toolbar.Controls.Add(newQueryButton);

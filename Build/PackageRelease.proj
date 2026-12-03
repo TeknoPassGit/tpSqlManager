@@ -1,0 +1,25 @@
+<Project DefaultTargets="Package" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\'))</RepoRoot>
+    <PackageName>TpSqlManager-1.0.0</PackageName>
+    <PackageDir>$(RepoRoot)dist\$(PackageName)</PackageDir>
+  </PropertyGroup>
+  <Target Name="Package">
+    <Error Condition="!Exists('$(RepoRoot)bin\Release\TpSqlManager.exe')" Text="Önce Release derlemesi yapın." />
+    <MakeDir Directories="$(PackageDir)" />
+    <Copy SourceFiles="$(RepoRoot)bin\Release\TpSqlManager.exe;$(RepoRoot)bin\Release\TpSqlManager.exe.config" DestinationFolder="$(PackageDir)" />
+    <Copy SourceFiles="$(RepoRoot)Docs\KULLANIM_KILAVUZU.txt" DestinationFolder="$(PackageDir)" />
+    <ItemGroup><UnexpectedFiles Include="$(PackageDir)\**\*" Exclude="$(PackageDir)\TpSqlManager.exe;$(PackageDir)\TpSqlManager.exe.config;$(PackageDir)\KULLANIM_KILAVUZU.txt" /></ItemGroup>
+    <Error Condition="'@(UnexpectedFiles)' != ''" Text="Paket klasöründe beklenmeyen dosyalar var; paket oluşturulmadı: @(UnexpectedFiles)" />
+    <ZipDirectory SourceDirectory="$(PackageDir)" DestinationFile="$(RepoRoot)dist\$(PackageName).zip" Overwrite="true" />
+    <ItemGroup>
+      <ReleaseFiles Include="$(PackageDir)\TpSqlManager.exe"><RelativePath>$(PackageName)/TpSqlManager.exe</RelativePath></ReleaseFiles>
+      <ReleaseFiles Include="$(PackageDir)\TpSqlManager.exe.config"><RelativePath>$(PackageName)/TpSqlManager.exe.config</RelativePath></ReleaseFiles>
+      <ReleaseFiles Include="$(PackageDir)\KULLANIM_KILAVUZU.txt"><RelativePath>$(PackageName)/KULLANIM_KILAVUZU.txt</RelativePath></ReleaseFiles>
+      <ReleaseFiles Include="$(RepoRoot)dist\$(PackageName).zip"><RelativePath>$(PackageName).zip</RelativePath></ReleaseFiles>
+    </ItemGroup>
+    <GetFileHash Files="@(ReleaseFiles)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="HashedFiles" /></GetFileHash>
+    <WriteLinesToFile File="$(RepoRoot)dist\SHA256SUMS.txt" Lines="@(HashedFiles->'%(FileHash)  %(RelativePath)')" Overwrite="true" Encoding="UTF-8" />
+    <Message Importance="high" Text="Taşınabilir paket: $(PackageDir) ve $(PackageName).zip" />
+  </Target>
+</Project>

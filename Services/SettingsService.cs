@@ -26,6 +26,8 @@ namespace TpSqlManager.Services
         {
             return Read().Servers;
         }
+        private static bool IsServerAddress(string value)
+        { return !String.IsNullOrWhiteSpace(value) && value.Length <= 256 && value.IndexOfAny(new[] { '\r', '\n', '\t', '\0', ';', '=' }) < 0; }
         private RecentServers Read()
         {
             lock (sync)
@@ -36,7 +38,7 @@ namespace TpSqlManager.Services
                     using (var stream = File.OpenRead(path))
                     {
                         var value = (RecentServers)new DataContractJsonSerializer(typeof(RecentServers)).ReadObject(stream);
-                        value.Servers = (value.Servers ?? new List<string>()).Where(s => !String.IsNullOrWhiteSpace(s) && s.Length <= 256 && s.IndexOfAny(new[] { '\r', '\n', ';' }) < 0).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
+                        value.Servers = (value.Servers ?? new List<string>()).Where(IsServerAddress).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList();
                         value.Options = value.Options ?? new AppSettings(); value.Options.Normalize(); return value;
                     }
                 }
@@ -45,7 +47,7 @@ namespace TpSqlManager.Services
         }
         public AppSettings LoadOptions() { return Read().Options; }
         public void SaveOptions(AppSettings options, List<string> servers = null)
-        { lock (sync) { var value = Read(); options.Normalize(); value.Options = options; if (servers != null) value.Servers = servers.Where(s => !String.IsNullOrWhiteSpace(s) && s.Length <= 256 && s.IndexOfAny(new[] { '\r', '\n', ';' }) < 0).Select(s => s.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList(); Save(value); } }
+        { lock (sync) { var value = Read(); options.Normalize(); value.Options = options; if (servers != null) value.Servers = servers.Where(IsServerAddress).Select(s => s.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Take(10).ToList(); Save(value); } }
         public AppSettings Reset() { var options = new AppSettings(); SaveOptions(options, new List<string>()); return options; }
         private void Save(RecentServers value)
         {
@@ -55,6 +57,7 @@ namespace TpSqlManager.Services
         }
         public void Remember(string server)
         {
+            if (!IsServerAddress(server)) throw new ArgumentException("Sunucu geçmişine yalnızca sunucu/örnek adresi kaydedilebilir; bağlantı dizesi kaydedilmez.");
             lock (sync) {
             var value = Read(); var servers = value.Servers;
             servers.RemoveAll(s => String.Equals(s, server, StringComparison.OrdinalIgnoreCase));

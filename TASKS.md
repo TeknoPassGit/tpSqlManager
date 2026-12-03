@@ -5,7 +5,7 @@
 - GÖREV 03 — Tamamlandı: güvenli Attach/Detach, kopyalarla çalışma, log rebuild ve sorgu oturumu koruması. Sonuçlar: REPORT_TASK03.md.
 - GÖREV 04 — Tamamlandı: tam Backup/Restore, HEADERONLY/FILELISTONLY, WITH MOVE, güçlü onaylar ve sonuç doğrulama. Sonuçlar: REPORT_TASK04.md.
 - GÖREV 05 — Tamamlandı: salt okunur özellikler, CHECKDB, CSV, güvenli loglar, ayarlar ve arayüz kontrolleri. Sonuçlar: REPORT_TASK05.md.
-- GÖREV 06 — Başlanmadı.
+- GÖREV 06 — Tamamlandı: 1.0.0 sürüm/kimlik, final inceleme ve testler, taşınabilir ZIP, kılavuz ve yerel yayın etiketi. Sonuçlar: REPORT_TASK06.md ve TEST_SUMMARY.md.
 
 ## Ortam
 
@@ -65,4 +65,15 @@
 - CSV/BOM/NULL/kaçış/formül koruması, log sır filtreleme/erişim hatası/retention, geriye uyumlu ayarlar ve ekran dışı konum testleri geçti. Devam eden Backup sırasında Loglar erişimi ve kaydedilmemiş metinler korundu.
 - Test DB ve MDF/NDF/LDF/BAK artığı: 0. Yeni test CSV/log/ayar dosyaları temizlendi. ACL değişikliği ve yeni harici bağımlılık yok.
 - Release EXE 336.896 bayt (329 KiB); bağımsız gizli süreçte normal açılış/kapanış kontrolü geçti.
-- GÖREV 06'ya başlanmadı; kullanıcı onayı bekleniyor.
+- GÖREV 05 tesliminde GÖREV 06 onayı bekleniyordu; kullanıcı onayıyla GÖREV 06 tamamlandı.
+
+## GÖREV 06 doğrulaması ve kapanış
+
+- Ürün TeknoPass SQL Manager 1.0.0; assembly/file 1.0.0.0, Company TeknoPass, Copyright © 2026 TeknoPass. Hakkında ve geçici veritabanı ikonu eklendi.
+- Debug/Release: 0 hata, 0 uyarı. Önceki 117 + final 9 = 126 başarılı, 0 başarısız. A–E E2E, sürüm/ikon, sunucu geçmişi gizliliği ve 2537/2570 DBCC sınıflandırma kontrolleri geçti.
+- Windows 11 Pro 26300, gerçek SQL Server 2019 Express 15.0.2000.5; Windows kimliği başarılı, geçersiz SQL login reddi test edildi. Gerçek 2008 R2 yok; kaynak SQL/metadata/koşullar incelendi, yeni motor kurulmadı.
+- Dist ve ZIP'ten açılan farklı geçici dizin: giriş noktası/SQL/SELECT/ayar/log ile gerçek EXE süreç açılış/normal kapanış testleri geçti; WindowsAdmin=False. Computer Use yardımcı başlangıç hatası nedeniyle yöntem C# test düzeneğidir; robot/manuel tıklama testi diye raporlanmadı.
+- Release EXE 372.224 bayt (363,5 KiB), config 330, kılavuz 9.050; üç dosyalı paket 381.604 bayt, ZIP 135.800 bayt. Harici DLL yok; config DPI/çalışma zamanı için korundu. Authenticode imzasız; kurumsal ikon yok, simge geçici.
+- Kalan test DB ve operasyonel MDF/NDF/LDF/BAK: 0. Yeni CSV/ayar/log fixture dosyaları ve geçici paket kopyaları temizlendi. ACL/güvenlik politikası değişmedi.
+- RELEASE_NOTES.md, TEST_SUMMARY.md, REPORT_TASK06.md, güncel README ve Türkçe kılavuz hazır; özetler dist/SHA256SUMS.txt. Final görseller TestResults/Release.
+- Yerel commit: Release TpSqlManager v1.0.0; yerel etiket v1.0.0. Kaynak ve dağıtım İnternete yüklenmedi. Altı görev tamamlandı; yeni iş başlatma.

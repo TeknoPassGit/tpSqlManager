@@ -3,6 +3,13 @@
 **/obj/
 *.user
 *.suo
-dist/
+dist/*
+!dist/TpSqlManager-1.0.0/
+dist/TpSqlManager-1.0.0/*
+!dist/TpSqlManager-1.0.0/TpSqlManager.exe
+!dist/TpSqlManager-1.0.0/TpSqlManager.exe.config
+!dist/TpSqlManager-1.0.0/KULLANIM_KILAVUZU.txt
+!dist/TpSqlManager-1.0.0.zip
+!dist/SHA256SUMS.txt
 TestResults/
 *.log

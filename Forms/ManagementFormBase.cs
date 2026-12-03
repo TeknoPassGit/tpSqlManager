@@ -31,7 +31,7 @@ namespace TpSqlManager.Forms
         protected ManagementFormBase(string title, string server, string version)
         {
             logServer = server;
-            Text = "TpSqlManager • " + title; ClientSize = new Size(1060, 680); MinimumSize = new Size(920, 620);
+            Text = ProductInfo.Name + " • " + title; Icon = ProductInfo.CreateIcon(); ClientSize = new Size(1060, 680); MinimumSize = new Size(920, 620);
             StartPosition = FormStartPosition.CenterParent; BackColor = Background; ForeColor = Ink; Font = new Font("Segoe UI", 10F); AutoScaleMode = AutoScaleMode.Dpi;
             Confirmation = (message, buttons) => MessageBox.Show(this, message, Text, buttons, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
             LayoutRoot = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), RowCount = 5, ColumnCount = 1 };

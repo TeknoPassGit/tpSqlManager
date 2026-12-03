@@ -27,7 +27,7 @@ namespace TpSqlManager.Services
         public static HealthStatus Classify(IEnumerable<HealthEvidence> evidence, bool completed, bool cancelled, bool transportFailure, bool unexpectedRows)
         {
             var messages = evidence.ToArray();
-            int[] integrity = { 8905, 8906, 8907, 8909, 8911, 8925, 8926, 8927, 8928, 8930, 8939, 8942, 8944, 8945, 8951, 8952, 8955, 8956, 8959, 8964, 8965, 8976, 8978, 8980, 8981, 8982, 8992, 8993 };
+            int[] integrity = { 2537, 2570, 8905, 8906, 8907, 8909, 8911, 8925, 8926, 8927, 8928, 8930, 8939, 8942, 8944, 8945, 8951, 8952, 8955, 8956, 8959, 8964, 8965, 8976, 8978, 8980, 8981, 8982, 8992, 8993 };
             if (messages.Any(m => integrity.Contains(m.Number))) return HealthStatus.IntegrityErrors;
             foreach (var message in messages.Where(m => m.Number == 8990 || m.Number == 8991))
             { var match = Regex.Match(message.Message ?? "", @"found (\d+) allocation errors and (\d+) consistency errors", RegexOptions.IgnoreCase); if (match.Success && (match.Groups[1].Value.TrimStart('0').Length > 0 || match.Groups[2].Value.TrimStart('0').Length > 0)) return HealthStatus.IntegrityErrors; }

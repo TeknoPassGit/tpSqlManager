@@ -55,7 +55,7 @@ namespace TpSqlManager.Forms
             targetRow.Controls.Add(new Label { Text = "Kopya hedefi", AutoSize = true, Margin = new Padding(0, 8, 8, 0) });
             targetBox = new TextBox { Text = defaultFolder ?? "", Width = 610, BackColor = Surface, ForeColor = Ink, Margin = new Padding(0, 5, 4, 0) }; var targetBrowse = ButtonFor("Klasör…"); targetBrowse.Enabled = server.IsLocal;
             targetRow.Controls.AddRange(new Control[] { targetBox, targetBrowse }); layout.Controls.Add(targetRow, 0, 5);
-            rebuildBox = new CheckBox { Text = "LDF yok: FOR ATTACH_REBUILD_LOG (varsayılan kapalı, ayrıca onaylanır)", AutoSize = true, Dock = DockStyle.Left }; layout.Controls.Add(rebuildBox, 0, 6);
+            rebuildBox = new TpSqlManager.Controls.DarkCheckBox { Text = "LDF yok: FOR ATTACH_REBUILD_LOG (varsayılan kapalı, ayrıca onaylanır)", AutoSize = true, Dock = DockStyle.Left }; layout.Controls.Add(rebuildBox, 0, 6);
             var warningLayout = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 2, ColumnCount = 1 }; warningLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 180)); warningLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             warningLayout.Controls.Add(new Label { Dock = DockStyle.Fill, Padding = new Padding(10), Text = UpgradeWarning + "\r\n\r\n" + RebuildWarning + "\r\n\r\nUzak sunucunun C: yolu istemciye ait değildir. Kopyalama yalnızca yerelde veya kaynak/hedef UNC olduğunda yapılır. Dosya seçmek uzak sunucuya dosya aktarmaz." }, 0, 0);
             preview = TextArea(); preview.Font = new Font("Consolas", 10F); warningLayout.Controls.Add(preview, 0, 1); previewPage.Controls.Add(warningLayout);

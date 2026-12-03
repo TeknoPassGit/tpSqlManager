@@ -1,0 +1,136 @@
+TEKNOPASS SQL MANAGER 1.0.0
+Copyright © 2026 TeknoPass
+
+AMAÇ VE GEREKSİNİMLER
+Teknik destek ekipleri için taşınabilir SQL sorgu ve temel veritabanı yönetimi.
+Windows 10/11 ve .NET Framework 4.8 veya uyumlu çalışma zamanı gerekir.
+SQL Server motoru ayrıca kurulmuş ve erişilebilir olmalıdır; pakete dahil değildir.
+SSMS, SMO, Office veya başka bir uygulama kurulumu gerekmez.
+ZIP'i bir klasöre açın. TpSqlManager.exe ile TpSqlManager.exe.config birlikte
+kalmalıdır. EXE'yi çalıştırın; uygulamanın kurulumu veya Windows yönetici yetkisi
+gerekmez. SQL işlemleri için gerekli SQL Server yetkileri ayrıca sağlanmalıdır.
+Attach/Detach ve Backup/Restore bu sürümde SQL sysadmin; CHECKDB sysadmin veya
+db_owner gerektirir. Uygulama yetki veya dosya izni vermez.
+
+İMZA VE DOĞRULAMA
+Bu dağıtım dijital olarak imzalanmamıştır. Geçici simge sade bir veritabanı
+ikonudur; TeknoPass kurumsal logosu değildir. İmzasız EXE nedeniyle Windows
+SmartScreen uyarısı oluşabilir. Kaynağı ve SHA-256 özetini doğrulamadan açmayın.
+Windows güvenlik ayarlarını kapatmayın. Gerekirse kurum BT politikasını izleyin.
+dist/SHA256SUMS.txt EXE, config, kılavuz ve ZIP için özetleri içerir.
+
+BAĞLANMA
+Sunucu adresini girin: .\SQL2019, SUNUCU\ORNEK, IP veya IP,port gibi.
+Windows kimliği veya SQL Server kullanıcı adı/parolası seçin. Bağlantıyı test et
+ve ardından Bağlan kullanın. Parolalar diske/loga kaydedilmez.
+Şifrele ve Sunucu sertifikasına güven seçeneklerini kurum politikasına göre
+seçin. Sertifikaya güven, sertifika doğrulamasını atlar. Eski SQL Server'larda
+TLS/sertifika uyumu ayrıca sunucu ve Windows güncellemelerine bağlıdır.
+
+SORGULAR
+Gezginde veritabanını açın; tabloları, kolonları, views ve prosedürleri inceleyin.
+Yeni Sorgu veya Ctrl+N ile sekme açın. Veritabanını seçip sorguyu yazın.
+F5 seçili metni, seçim yoksa tüm metni çalıştırır. GO ayrı satırda batch ayırır;
+GO tekrar sayıları desteklenmez. Ctrl+O açar, Ctrl+S kaydeder, Ctrl+W kapatır,
+Ctrl+F arar. Sonuçlar salt okunurdur. Satır ve bellek sınırları mesajlarda yazılır.
+Her sekme bağımsız SQL oturumudur; geçici tablolar ve transaction'lar korunur.
+COMMIT/ROLLBACK kararını siz verirsiniz. İptal önceden tamamlanmış ifadeleri
+geri almaz. Bağlantıyı/sekmesini kapatmak açık transaction'ları geri alabilir.
+Kaydedilmemiş metinler için uyarıları okuyun. Risk uyarısı tam SQL güvenlik
+denetimi değildir; çalıştıracağınız SQL'i her zaman inceleyin.
+
+ATTACH
+Önce MDF/NDF/LDF dosyalarının bağımsız yedeğini alın. Tüm veri ve log dosyalarını
+ekleyin. Varsayılan kopyalarla çalışma seçeneği orijinalleri korur. Hedef klasörü
+ve SQL önizlemesini inceleyip onaylayın. Mevcut kopyaların üzerine yazılmaz.
+Orijinalleri kullanmak ayrıca onay ister. Eksik log için ATTACH_REBUILD_LOG ayrı
+ve riskli bir seçenektir; her durumda çalışmaz, bozuk MDF'yi onarmaz. Otomatik
+rebuild, dosya silme veya izin değiştirme yapılmaz. Eksik NDF/LDF, özel dosya
+düzenleri ve FILESTREAM gibi desteklenmeyen durumlarda işlem durabilir.
+
+DETACH
+Veritabanını seçip dosyaları ve aktif bağlantıları inceleyin. Açıkça onaylayın.
+İlgili uygulama oturumlarının kapanması ayrıca onaylanır; sorgu metinleri korunur.
+Dış oturumlar zorla kapatılmaz; aktif bağlantılar sürerse detach reddedilir.
+Sistem veritabanları ayrılamaz. MDF/NDF/LDF dosyaları silinmez.
+
+BACKUP
+Yedek Al ekranında veritabanı ve SUNUCUDAKİ BAK hedefini seçin. Tam veritabanı
+yedeği alınır. COPY_ONLY, CHECKSUM ve sonrasında VERIFYONLY varsayılandır.
+Mevcut medyaya yeni set eklemek ayrı onay ister; INIT/FORMAT uygulanmaz.
+Sıkıştırma yalnız sürüm/edisyon uygun olduğunda açılır; Express'te kapalıdır.
+VERIFYONLY gerçek restore veya bütünlük kontrolü yerine geçmez.
+
+RESTORE
+BAK seçip Yedek bilgilerini oku kullanın. Doğru backup set/FILE pozisyonunu seçin.
+Varsayılan yeni veritabanıdır. Hedef adı ve her logical dosyanın WITH MOVE yolunu
+inceleyin. Hedef klasörleri önceden oluşturun; SQL hizmeti erişebilmelidir.
+Önerilen yolları değiştirdikten sonra yeniden kontrol edin. Yeni ada restore edip
+veriyi ve CHECKDB sonucunu doğrulamak tercih edilen ilk denemedir.
+Mevcut veritabanının üzerine restore VERİ KAYBI yaratabilir. Önce hedefin yedeğini
+alın. Bu sürüm yalnız SIMPLE hedefte, hedef adı birebir yazılarak ve veri kaybı
+ayrıca onaylanarak WITH REPLACE kullanır. FULL/BULK_LOGGED üzerine restore tail-log
+gereksinimini atlamamak için engellenir. Sistem veritabanları hedef olamaz.
+Aktif dış bağlantılar zorla sonlandırılmaz; SINGLE_USER uygulanmaz.
+Differential/log restore, striped medya, özel dosya türleri ve yeni sürümden eski
+sürüme restore desteklenmez. Başarısızlıkta DB/dosyalar otomatik silinmez.
+
+ÖNEMLİ SÜRÜM UYARISI
+Eski MDF dosyaları yeni SQL Server'a attach edildiğinde; eski BAK dosyaları yeni
+SQL Server'a restore edilip orada kullanılmaya/yedeklenmeye başlandığında veritabanı
+sürümü yükseltilebilir. Yeni sürümdeki veritabanı veya alınan yeni yedek eski SQL
+Server sürümüne geri döndürülemeyebilir. Orijinal MDF/NDF/LDF/BAK kopyalarını ayrı
+ve değişmeden saklayın. Sürüm düşürme veya otomatik geri dönüş vaat edilmez.
+
+BÜTÜNLÜK KONTROLÜ VE ÖZELLİKLER
+Gezginde sağ tık Özellikler salt okunur bilgileri gösterir. Alınamayan bilgi sıfır
+olarak sunulmaz. Yedek geçmişi msdb'deki, silinmiş olabilecek kayıtlarla sınırlıdır.
+Veritabanı Kontrolü / Bütünlük Kontrolü ile PHYSICAL_ONLY veya tam CHECKDB seçin.
+SQL'i inceleyip Başlat kullanın. Büyük DB'lerde uzun sürer ve sunucu kaynaklarını
+kullanır. İptal istenebilir. Hata yok, hata var, tamamlanamadı, yetki yetersiz,
+iptal ve belirsiz sonuçlar ayrıdır. PHYSICAL_ONLY tüm mantıksal kontrolleri yapmaz.
+Sonucu kopyalayabilir veya metin dosyasına kaydedebilirsiniz. Bu bir otomatik
+onarım aracı değildir; REPAIR, EMERGENCY veya dosya silme işlemi uygulamaz.
+
+CSV
+Sonuçlar sekmesinde CSV olarak kaydet kullanın; birden çok kümeden birini seçin.
+Yalnız görüntülenen satırlar kaydedilir; sorgu yeniden çalıştırılmaz. Başlık,
+ayırıcı (varsayılan noktalı virgül), UTF-8 BOM ve NULL gösterimini seçin.
+Varsayılan NULL \N'dir; boş gösterim seçilirse NULL/boş metin ayırt edilemez.
+Excel güvenli seçeneği formül gibi yorumlanabilecek METİNLERE tek tırnak ekler;
+aktarılan veriyi değiştirir. Kaynak veritabanı değişmez. Üzerine yazma onayı
+gerekir. İptal/yazma hatasında kısmi dosya kalabilir; otomatik silinmez.
+
+AYARLAR VE GÜNLÜKLER
+Ayarlar; süreler, satır sınırı, yazı boyutu, CSV ayırıcı, sunucudaki backup/attach
+klasörleri, log süresi, sunucu geçmişi, pencere ve panel boyutlarını yönetir.
+Varsayılanlara dön düğmesinden sonra Kaydet ile uygulanır. Sorgu metinleri
+otomatik olarak kalıcı kaydedilmez; gerektiğinde SQL dosyasına kaydedin.
+Ayarlar: %LOCALAPPDATA%\TeknoPass\TpSqlManager\servers.json
+Loglar: %LOCALAPPDATA%\TeknoPass\TpSqlManager\Logs
+Günlükler varsayılan 30 gün saklanır. SQL metni, sonuçları, parolalar ve özgün
+SQL hata açıklamaları loglanmaz. Log yazma hatası uygulamayı durdurmaz.
+Loglar düğmesiyle görüntüleyin veya klasörü açın. Yönetim işlemi sürerken ilgili
+pencerenin Loglar düğmesi kullanılabilir. Tanılama için paylaşacağınız CHECKDB
+raporu/ekran görüntüsünü hassas veri açısından ayrıca inceleyin.
+
+YEREL/UZAK DOSYALAR VE BELİRSİZ SONUÇLAR
+SQL dosya yolları uygulama bilgisayarına değil SQL Server bilgisayarına aittir.
+Uzak C:\ yolu istemcinin C:\ yolu değildir. Dosya seçmek dosya aktarmaz. Uzak
+yolları manuel girin; UNC için hem istemci hem SQL hizmeti uygun erişime sahip
+olmalıdır. Uygulama Windows dosya izinlerini otomatik değiştirmez.
+Aynı anda tek yönetim işlemi çalışır. Yanıt kaybı/zaman aşımında sunucu durumu
+bağımsız okunur. BELİRSİZ sonucu başarısız veya başarılı saymayın; otomatik tekrar
+yoktur. Durumu yeniden sorgulayın ve gerekirse DBA ile inceleyin.
+
+DOĞRULAMA VE SINIRLAMALAR
+Gerçek ortamda doğrulanan: SQL Server 2019 Express 64 bit, 15.0.2000.5.
+Windows Authentication ve geçersiz SQL kimliği reddi test edilmiştir. Başarılı
+SQL Authentication, uzak sunucu/UNC ve diğer SQL Server sürümleri ayrıca test
+gerektirir. SQL Server 2008 R2 kaynak uyumluluğu incelenmiştir; gerçek 2008 R2
+instance üzerinde doğrulanmamıştır. Compatibility 100 testi bunun yerine geçmez.
+Fiziksel çoklu monitör, gerçek DPI geçişi ve büyük DBCC taramasının ortasında
+iptal ayrıca doğrulanmamıştır. Bilinmeyen DBCC çıktısı sağlıklı kabul edilmez.
+Veritabanı motoru ve Windows yetkileri, sertifikalar ve dosya erişimleri ortam
+tarafından sağlanır. Güvenli test/backup kopyalarıyla başlayın; üretim verisini
+etkileyen her komutu ve hedefi uygulamadan önce kontrol edin.
