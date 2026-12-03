@@ -77,3 +77,9 @@
 - Kalan test DB ve operasyonel MDF/NDF/LDF/BAK: 0. Yeni CSV/ayar/log fixture dosyaları ve geçici paket kopyaları temizlendi. ACL/güvenlik politikası değişmedi.
 - RELEASE_NOTES.md, TEST_SUMMARY.md, REPORT_TASK06.md, güncel README ve Türkçe kılavuz hazır; özetler dist/SHA256SUMS.txt. Final görseller TestResults/Release.
 - Yerel commit: Release TpSqlManager v1.0.0; yerel etiket v1.0.0. Kaynak ve dağıtım İnternete yüklenmedi. Altı görev tamamlandı; yeni iş başlatma.
+
+## Kullanıcı bildirimi sonrası checkbox düzeltmesi
+
+- Koyu temadaki checkbox arka planından komşu düğmelerin çizim izleri kopyalanıyordu. Tek opak çizim, sabit arka plan ve temizleme ile giderildi.
+- Canlı pencere pikselleri bağlantı öncesi/sonrası ayrı yakalanarak kontrol edildi; yalnız DrawToBitmap görüntülerine dayanılmadı. Seçim/SQL işlevleri korunur.
+- Debug/Release 0 hata, 0 uyarı; 126 regresyon tekrar geçti. Güncel EXE/ZIP ve SHA256SUMS yenilendi. Ayrıntılar REPORT_UI_FIX.md; v1.0.0 etiketi ilk yayında bırakıldı.

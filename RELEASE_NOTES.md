@@ -1,5 +1,7 @@
 # TeknoPass SQL Manager 1.0.0
 
+Güncel pakete yayın sonrası checkbox çizim düzeltmesi eklenmiştir. Aşağıdaki ilk yayın bilgileri `v1.0.0` etiketine aittir; güncel paket/özet ve canlı ekran doğrulaması [REPORT_UI_FIX.md](REPORT_UI_FIX.md) içindedir. İlk yayın etiketi değiştirilmemiştir.
+
 3 Aralık 2026 — ilk taşınabilir yayın. EXE adı `TpSqlManager.exe`; Assembly/File Version `1.0.0.0`, ürün sürümü `1.0.0`, Company `TeknoPass`. Altı görev tamamlandı; yeni geliştirme başlatılmadı.
 
 ## Kapsam

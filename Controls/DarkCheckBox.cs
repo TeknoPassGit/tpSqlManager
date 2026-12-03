@@ -9,11 +9,16 @@ namespace TpSqlManager.Controls
     {
         public DarkCheckBox()
         {
+            // Keep the background and caption in one opaque, managed paint path.
+            FlatStyle = FlatStyle.Flat;
+            UseVisualStyleBackColor = false;
+            BackColor = Color.FromArgb(17, 24, 39);
             ForeColor = Color.FromArgb(225, 232, 242);
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.Opaque | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         }
         protected override void OnPaint(PaintEventArgs e)
         {
+            e.Graphics.Clear(BackColor);
             CheckBoxState state = CheckState == CheckState.Indeterminate
                 ? (Enabled ? CheckBoxState.MixedNormal : CheckBoxState.MixedDisabled)
                 : Checked ? (Enabled ? CheckBoxState.CheckedNormal : CheckBoxState.CheckedDisabled)

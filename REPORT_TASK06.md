@@ -1,5 +1,7 @@
 # Tek sonuç raporu — TeknoPass SQL Manager 1.0.0
 
+Bu rapor `v1.0.0` ilk yayınını kaydeder. Sonraki checkbox çizim düzeltmesi ve güncel paket özetleri `REPORT_UI_FIX.md` içindedir; ilk yayın etiketi korunmuştur.
+
 Tarih: 3 Aralık 2026. Referans commit: `cadb13d`. GÖREV 01–06 tamamlandı. Kritik başarısız test veya çözümlenmemiş kritik veri kaybı bulgusu yoktur; yayın aşağıda açıkça belirtilen doğrulama kapsamıyla hazırlanmıştır. Yeni işlev geliştirmeye başlanmadı.
 
 ## Yayın özeti

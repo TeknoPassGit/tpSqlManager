@@ -13,6 +13,9 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 internal static class PortableProbe
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool PrintWindow(IntPtr window, IntPtr destination, uint flags);
     private static string database, reportPath, server, exePath; private static bool created; private static int exitCode = 1;
     private static void Assert(bool value, string message) { if (!value) throw new Exception(message); }
     private static FieldInfo Find(Type type, string name) { while (type != null) { var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic); if (field != null) return field; type = type.BaseType; } throw new Exception(name); }
@@ -71,7 +74,9 @@ internal static class PortableProbe
     private static async Task VerifyMainAsync(Form main)
     {
         Assert(main.Text == "TeknoPass SQL Manager 1.0.0", "Başlık/sürüm hatalı."); ((ComboBox)Field(main, "serverBox")).Text = server;
+        await CaptureHeaderAsync(main, "enabled");
         await (Task)Call(main, "ConnectAsync", false); Assert(Field(main, "session") != null, "Paket SQL bağlantısı kurulamadı.");
+        await CaptureHeaderAsync(main, "disabled");
         var tree = (TreeView)Field(main, "explorer"); Assert(tree.Nodes.Count == 1 && tree.Nodes[0].Nodes[0].Nodes.Count > 0, "Veritabanları listelenmedi."); Record("PASS paket kodu: SQL bağlantısı ve veritabanı listesi");
         var document = Call(main, "NewQuery", "SELECT Id,Note FROM dbo.Probe;", database); await (Task)Call(main, "ExecuteActiveAsync");
         var result = Property(document, "Result"); Assert((string)Property(result, "Status") == "Başarılı", "Paket SELECT başarısız."); var tables = (System.Collections.IEnumerable)Property(result, "Tables"); var table = tables.Cast<DataTable>().Single(); Assert((int)table.Rows[0][0] == 7 && (string)table.Rows[0][1] == "Taşınabilir Türkçe", "Paket SELECT verisi eşleşmedi."); Record("PASS paket kodu: özel test veritabanında SELECT ve Türkçe sonuç");
@@ -80,5 +85,20 @@ internal static class PortableProbe
         string dataDirectory = (string)Property(preferences, "DataDirectory"); Assert(!dataDirectory.StartsWith(Path.GetDirectoryName(exePath), StringComparison.OrdinalIgnoreCase), "Ayarlar EXE dizinine bağlı."); Assert(File.Exists(Path.Combine(dataDirectory, "servers.json")), "Ayarlar yazılmadı."); Record("PASS paket kodu: LocalAppData ayar kaydı/yeniden yükleme; var olan değerler korunuyor");
         var logs = Field(main, "logService"); await (Task)Call(logs, "FlushAsync"); var files = (string[])Call(logs, "Files"); Assert(files.Length > 0 && !(bool)Property(logs, "WriteFailed"), "Paket log kaydı başarısız."); Assert(files.Any(file => File.ReadAllText(file).Contains(database)), "Bu paket SELECT işleminin güvenli log kaydı bulunamadı."); Record("PASS paket kodu: erişilebilir günlük ve bu çalıştırmaya ait sorgu kaydı");
         Call(main, "Disconnect"); Assert(Field(main, "session") == null, "Paket bağlantısı kapanmadı."); Record("PASS paket kodu: SQL bağlantısı kesildi");
+    }
+    private static async Task CaptureHeaderAsync(Form main, string state)
+    {
+        await Task.Delay(250); main.Update();
+        var size = new System.Drawing.Size(System.Math.Min(main.ClientSize.Width, 1400), System.Math.Min(250, main.ClientSize.Height));
+        using (var bitmap = new System.Drawing.Bitmap(size.Width, size.Height))
+        using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
+        {
+            // Capture only our window, even when another application occludes it.
+            IntPtr destination = graphics.GetHdc();
+            try { Assert(PrintWindow(main.Handle, destination, 3), "Uygulama penceresi yakalanamadı."); }
+            finally { graphics.ReleaseHdc(destination); }
+            bitmap.Save(Path.Combine(Path.GetDirectoryName(reportPath), Path.GetFileNameWithoutExtension(reportPath) + "-" + state + "-screen.png"));
+        }
+        Record("PASS canlı pencere başlığı ekran görüntüsü: " + state);
     }
 }
