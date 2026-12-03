@@ -89,3 +89,11 @@
 - Sağ üst başlık sütununa verilen kurumsal logo, oranı korunarak eklendi. Kaynak PNG değiştirilmeden EXE'ye gömüldü; harici dosya yolu bağımlılığı yok.
 - Debug/Release 0 hata, 0 uyarı; mevcut hedefli 9 regresyon ve gerçek paket giriş noktası/bağlantı/kapanış kontrolü geçti. Küçük/büyük pencere ve canlı pencere görüntüsü incelendi.
 - Güncel EXE/ZIP/SHA256SUMS yenilendi. Ayrıntılar REPORT_LOGO.md; ilk yayın etiketi korunur.
+
+## Kullanıcı isteği — public GitHub ve lisans
+
+- Hedef: https://github.com/TeknoPassGit/tpSqlManager (public, başlangıçta boş). Kullanıcı paylaşım ve serbest kullanımı onayladı.
+- Standart MIT LICENSE (Copyright 2026 TeknoPass), Türkçe README açıklaması ve taşınabilir pakette LICENSE.txt eklendi. Kılavuz, paket beyaz listesi, test düzeneği ve SHA256SUMS güncellendi.
+- Git geçmişinde token/özel anahtar imzası ve DB/yedek/log/test çıktısı dosyası tarandı; eşleşme bulunmadı. Bu örüntü taraması mutlak gizlilik garantisi değildir.
+- Beş SHA-256 kaydı ve dört dosyalı ZIP doğrulandı; paket giriş noktası/SQL/SELECT/ayar/log ve ayrı EXE normal kapanışı geçti. Uygulama kodu/EXE değiştirilmedi.
+- Mevcut main dalı kaynak, rapor ve dağıtımla belirtilen depoya gönderilir; TestResults ve geliştirme çıktıları paylaşılmaz. Yerel v1.0.0 ilk yayın etiketi değiştirilmez.

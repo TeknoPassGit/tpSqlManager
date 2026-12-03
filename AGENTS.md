@@ -9,6 +9,6 @@
 - Riskli işlemler için açık kullanıcı onayı gerekir. Otomatik veri silme/onarım ve REPAIR_ALLOW_DATA_LOSS yasaktır.
 - Test yazmaları yalnızca TpSqlManager_Test_ önekli özel test veritabanlarında yapılabilir. Müşteri veritabanlarını değiştirme.
 - Gerçek entegrasyon testleri ile çevrimdışı testleri ayrı raporla. Test edilemeyen sürüm/kimlik doğrulama senaryolarını belirt.
-- Her tamamlanan aşamada derle, regresyon kontrollerini çalıştır ve yerel commit oluştur. Uzak depo oluşturma.
+- Her tamamlanan aşamada derle, regresyon kontrollerini çalıştır ve yerel commit oluştur. Kullanıcının 3 Aralık 2026 talimatıyla mevcut public https://github.com/TeknoPassGit/tpSqlManager deposuna kaynak, dağıtım ve lisans yayını yetkilidir. Başka uzak hedefe izinsiz yayınlama.
 - Son rapor: değişen dosyalar, hata/uyarı sayıları, başarılı/başarısız/test edilemeyen kontroller, EXE boyutu ve commit.
 - Proje dışındaki dosyaları izinsiz değiştirme; büyük kurulum/sistem değişikliği yapma. Gereksiz yedek oluşturma.

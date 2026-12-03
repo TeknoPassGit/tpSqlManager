@@ -34,7 +34,7 @@ internal static class PortableProbe
         try
         {
             string package = Path.GetFullPath(args[0]); reportPath = Path.GetFullPath(args[1]); server = args[2]; exePath = Path.Combine(package, "TpSqlManager.exe");
-            Assert(Directory.GetFiles(package).Select(Path.GetFileName).OrderBy(s => s).SequenceEqual(new[] { "KULLANIM_KILAVUZU.txt", "TpSqlManager.exe", "TpSqlManager.exe.config" }.OrderBy(s => s)), "Paket dosya listesi beklenenden farklı.");
+            Assert(Directory.GetFiles(package).Select(Path.GetFileName).OrderBy(s => s).SequenceEqual(new[] { "KULLANIM_KILAVUZU.txt", "LICENSE.txt", "TpSqlManager.exe", "TpSqlManager.exe.config" }.OrderBy(s => s)), "Paket dosya listesi beklenenden farklı.");
             File.WriteAllText(reportPath, "Portable 1.0.0 probe\r\n", new System.Text.UTF8Encoding(true));
             Record("Package=" + package); Record("WorkingDirectory=" + Environment.CurrentDirectory);
             bool elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); Record("WindowsAdmin=" + elevated); Assert(!elevated, "Normal kullanıcı testi yükseltilmiş token ile çalıştırılamaz.");

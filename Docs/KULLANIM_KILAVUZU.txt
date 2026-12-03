@@ -1,6 +1,12 @@
 TEKNOPASS SQL MANAGER 1.0.0
 Copyright © 2026 TeknoPass
 
+LİSANS VE PAYLAŞIM
+Bu proje MIT Lisansı ile ücretsiz kişisel ve ticari kullanıma, değişikliğe ve
+yeniden dağıtıma açıktır. Telif/lisans bildirimini koruyun. Yazılım garanti
+verilmeden sunulur; tam metin yanındaki LICENSE.txt dosyasındadır.
+Resmî kaynak: https://github.com/TeknoPassGit/tpSqlManager
+
 AMAÇ VE GEREKSİNİMLER
 Teknik destek ekipleri için taşınabilir SQL sorgu ve temel veritabanı yönetimi.
 Windows 10/11 ve .NET Framework 4.8 veya uyumlu çalışma zamanı gerekir.

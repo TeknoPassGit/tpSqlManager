@@ -2,6 +2,14 @@
 
 TeknoPass teknik destek ekibi için taşınabilir Windows SQL Server yönetim uygulaması. Altı geliştirme görevi tamamlandı. Yerel yayın etiketi: **v1.0.0**.
 
+Resmî public depo: [TeknoPassGit/tpSqlManager](https://github.com/TeknoPassGit/tpSqlManager).
+
+## Lisans ve kullanım izni
+
+Bu proje [MIT Lisansı](LICENSE) ile paylaşılır. Kaynak kodunu ve dağıtım paketini kişisel veya ticari amaçlarla ücretsiz kullanabilir, kopyalayabilir, değiştirebilir ve yeniden dağıtabilirsiniz. Kopyalarda telif hakkı ve lisans bildiriminin korunması gerekir. Yazılım herhangi bir garanti verilmeden sunulur; veritabanı işlemlerinden önce yedek alın ve hedefleri doğrulayın.
+
+TeknoPass adı ve logosu TeknoPass'ın marka kimliğidir; MIT lisansı marka sahipliğinin devri anlamına gelmez. Lisans metni taşınabilir pakette `LICENSE.txt` olarak da bulunur.
+
 Yayın sonrası checkbox çizim çakışması düzeltmesi güncel çalışma ağacına ve aşağıdaki pakete eklendi. `v1.0.0` etiketi ilk yayını korur; düzeltme ve güncel özetler [REPORT_UI_FIX.md](REPORT_UI_FIX.md) içindedir.
 
 Sağ üst başlığa kullanıcı tarafından sağlanan TeknoPass logosu eklendi; güncel paket bilgileri [REPORT_LOGO.md](REPORT_LOGO.md) içindedir. Logo EXE'ye gömülüdür.
@@ -10,7 +18,7 @@ Sağ üst başlığa kullanıcı tarafından sağlanan TeknoPass logosu eklendi;
 
 [ZIP paketi](dist/TpSqlManager-1.0.0.zip), [uygulama klasörü](dist/TpSqlManager-1.0.0), [SHA-256 özetleri](dist/SHA256SUMS.txt).
 
-ZIP'i bir klasöre açıp `TpSqlManager.exe` çalıştırın. EXE ile `TpSqlManager.exe.config` birlikte kalmalıdır; config çalışma zamanı ve DPI ayarlarını içerir. Paket üçüncü dosya olarak [Türkçe kullanım kılavuzunu](dist/TpSqlManager-1.0.0/KULLANIM_KILAVUZU.txt) içerir. Kurulum gerekmez.
+ZIP'i bir klasöre açıp `TpSqlManager.exe` çalıştırın. EXE ile `TpSqlManager.exe.config` birlikte kalmalıdır; config çalışma zamanı ve DPI ayarlarını içerir. Paket [Türkçe kullanım kılavuzunu](dist/TpSqlManager-1.0.0/KULLANIM_KILAVUZU.txt) ve [MIT lisansını](dist/TpSqlManager-1.0.0/LICENSE.txt) da içerir. Kurulum gerekmez.
 
 Windows 10/11 ve .NET Framework 4.8 veya uyumlu çalışma zamanı gerekir. SQL Server motoru ayrıca erişilebilir olmalıdır. SSMS, SMO, Office, NuGet veya başka harici uygulama gerekmez. Normal kullanım Windows yönetici yetkisi istemez; SQL Server izinleri ayrıca gereklidir. Attach/Detach ve Backup/Restore bu sürümde SQL sysadmin, CHECKDB sysadmin veya db_owner gerektirir.
 
@@ -53,4 +61,4 @@ Testler yalnız kendilerinin oluşturduğu `TpSqlManager_Test_` DB'lerine yazar.
 
 İkon kaynağı `Build/TemporaryDatabaseIcon.cs`, üretilen ICO `Resources/SqlDatabase.ico` içindedir. İkonu yeniden üretmek için System.Drawing referansıyla bu C# yardımcı sınıfını derleyip `TemporaryDatabaseIcon.Write(path)` çağırın; Windows yürütme politikası değişikliği gerekmez. `Build/PortableProbe.csproj` bağımsız paket test düzeneğidir ve dağıtıma dahil değildir.
 
-[Yayın notları](RELEASE_NOTES.md), [test özeti](TEST_SUMMARY.md), [tek sonuç raporu](REPORT_TASK06.md). Final görseller `TestResults/Release` altındadır. Önceki aşamaların ayrıntıları `REPORT_TASK01.md`–`REPORT_TASK05.md` dosyalarındadır. Kaynak, raporlar ve tam 1.0.0 dağıtım dosyaları yerel Git'te tutulur; TestResults ve diğer derleme çıktıları tutulmaz. Uzak depo veya İnternet yayını yapılmadı.
+[Yayın notları](RELEASE_NOTES.md), [test özeti](TEST_SUMMARY.md), [tek sonuç raporu](REPORT_TASK06.md). Final görseller `TestResults/Release` altındadır. Önceki aşamaların ayrıntıları `REPORT_TASK01.md`–`REPORT_TASK05.md` dosyalarındadır. Kaynak, raporlar ve tam 1.0.0 dağıtım dosyaları yukarıdaki public GitHub deposunda MIT lisansıyla paylaşılır; TestResults ve diğer derleme çıktıları dahil edilmez.

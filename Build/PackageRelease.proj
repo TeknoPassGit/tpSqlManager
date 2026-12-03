@@ -9,13 +9,15 @@
     <MakeDir Directories="$(PackageDir)" />
     <Copy SourceFiles="$(RepoRoot)bin\Release\TpSqlManager.exe;$(RepoRoot)bin\Release\TpSqlManager.exe.config" DestinationFolder="$(PackageDir)" />
     <Copy SourceFiles="$(RepoRoot)Docs\KULLANIM_KILAVUZU.txt" DestinationFolder="$(PackageDir)" />
-    <ItemGroup><UnexpectedFiles Include="$(PackageDir)\**\*" Exclude="$(PackageDir)\TpSqlManager.exe;$(PackageDir)\TpSqlManager.exe.config;$(PackageDir)\KULLANIM_KILAVUZU.txt" /></ItemGroup>
+    <Copy SourceFiles="$(RepoRoot)LICENSE" DestinationFiles="$(PackageDir)\LICENSE.txt" />
+    <ItemGroup><UnexpectedFiles Include="$(PackageDir)\**\*" Exclude="$(PackageDir)\TpSqlManager.exe;$(PackageDir)\TpSqlManager.exe.config;$(PackageDir)\KULLANIM_KILAVUZU.txt;$(PackageDir)\LICENSE.txt" /></ItemGroup>
     <Error Condition="'@(UnexpectedFiles)' != ''" Text="Paket klasöründe beklenmeyen dosyalar var; paket oluşturulmadı: @(UnexpectedFiles)" />
     <ZipDirectory SourceDirectory="$(PackageDir)" DestinationFile="$(RepoRoot)dist\$(PackageName).zip" Overwrite="true" />
     <ItemGroup>
       <ReleaseFiles Include="$(PackageDir)\TpSqlManager.exe"><RelativePath>$(PackageName)/TpSqlManager.exe</RelativePath></ReleaseFiles>
       <ReleaseFiles Include="$(PackageDir)\TpSqlManager.exe.config"><RelativePath>$(PackageName)/TpSqlManager.exe.config</RelativePath></ReleaseFiles>
       <ReleaseFiles Include="$(PackageDir)\KULLANIM_KILAVUZU.txt"><RelativePath>$(PackageName)/KULLANIM_KILAVUZU.txt</RelativePath></ReleaseFiles>
+      <ReleaseFiles Include="$(PackageDir)\LICENSE.txt"><RelativePath>$(PackageName)/LICENSE.txt</RelativePath></ReleaseFiles>
       <ReleaseFiles Include="$(RepoRoot)dist\$(PackageName).zip"><RelativePath>$(PackageName).zip</RelativePath></ReleaseFiles>
     </ItemGroup>
     <GetFileHash Files="@(ReleaseFiles)" Algorithm="SHA256"><Output TaskParameter="Items" ItemName="HashedFiles" /></GetFileHash>

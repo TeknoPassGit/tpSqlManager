@@ -1,5 +1,9 @@
 # TpSqlManager – Proje Geliştirme Talimatı
 
+## Sonraki kullanıcı talimatı — public yayın
+
+3 Aralık 2026: Kullanıcı mevcut `https://github.com/TeknoPassGit/tpSqlManager` public deposuna gönderimi ve serbest kullanım/paylaşım lisansı eklenmesini onayladı. Aşağıdaki ilk geliştirme talimatlarındaki uzak depo/yayın sınırlaması bu belirtilen hedef için kaldırılmıştır. MIT lisansı kaynak ve dağıtım paketine eklenir; müşteri verileri, kimlik bilgileri ve test artıkları paylaşılmaz.
+
 ## 1. Projenin amacı
 
 TeknoPass teknik destek ve yazılım geliştirme ekibi için SQL Server Management Studio kurulumuna ihtiyaç duymadan temel SQL Server yönetim işlemlerini gerçekleştirebilen, hafif, hızlı, güvenilir ve taşınabilir bir Windows masaüstü uygulaması geliştireceğiz.
