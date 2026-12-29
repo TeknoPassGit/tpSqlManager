@@ -19,6 +19,7 @@ namespace TpSqlManager.Models
     }
     public sealed class TableInfo
     {
+        public string Kind { get; set; } = "U";
         public string Schema { get; set; }
         public string Name { get; set; }
         public override string ToString() { return Schema + "." + Name; }

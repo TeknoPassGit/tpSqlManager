@@ -97,3 +97,12 @@
 - Git geçmişinde token/özel anahtar imzası ve DB/yedek/log/test çıktısı dosyası tarandı; eşleşme bulunmadı. Bu örüntü taraması mutlak gizlilik garantisi değildir.
 - Beş SHA-256 kaydı ve dört dosyalı ZIP doğrulandı; paket giriş noktası/SQL/SELECT/ayar/log ve ayrı EXE normal kapanışı geçti. Uygulama kodu/EXE değiştirilmedi.
 - Mevcut main dalı kaynak, rapor ve dağıtımla belirtilen depoya gönderilir; TestResults ve geliştirme çıktıları paylaşılmaz. Yerel v1.0.0 ilk yayın etiketi değiştirilmez.
+
+## Kullanıcı isteği — tablo/view CREATE ve ALTER erişimi (29 Aralık 2026)
+
+- Tamamlandı: tablo ve view sağ tık menüsünde CREATE SQL kodunu aç ve Düzenleme SQL kodunu aç (ALTER). Kod ilgili veritabanında yeni sekmede açılır; otomatik yürütülmez.
+- View tanımı ve ANSI ayarları katalogdan okunur; güncel nesne adıyla CREATE/ALTER üretilir. Tabloda kolon ve kısıt CREATE betiği, düzenleme için yorumlu ALTER şablonları sağlanır. Kapsam kılavuzda açıklanır.
+- Debug/Release: 0 hata, 0 uyarı. Mevcut 126 + yeni 6 = 132 başarılı, 0 başarısız kontrol. Yeni kontroller: 1 çevrimdışı, 5 gerçek SQL Server 2019 / WinForms entegrasyonu.
+- Yalnızca TpSqlManager_Test_ veritabanlarına yazıldı; son kalan test DB sayısı 0. Gerçek 2008 R2/diğer sürümler ve başarılı SQL Authentication bu değişiklikte test edilmedi.
+- EXE 419.840 bayt; taşınabilir ZIP 172.869 bayt. Paket 4 dosya, 5 SHA-256 kaydı doğrulandı. Yeni bağımlılık yok.
+- Ayrıntılar: REPORT_OBJECT_SQL.md. Bu kullanıcı isteği tamamlandı; başka görev başlatılmadı.

@@ -20,7 +20,7 @@ namespace TpSqlManager.Services
                     command.Parameters.Add("@kind", System.Data.SqlDbType.Char, 2).Value = kind;
                     command.CommandTimeout = options.Timeout;
                     using (var reader = await command.ExecuteReaderAsync(token))
-                        while (await reader.ReadAsync(token)) result.Add(new TableInfo { Schema = reader.GetString(0), Name = reader.GetString(1) });
+                        while (await reader.ReadAsync(token)) result.Add(new TableInfo { Schema = reader.GetString(0), Name = reader.GetString(1), Kind = kind });
                 }
             }
             return result;

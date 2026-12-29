@@ -45,6 +45,20 @@ geri almaz. Bağlantıyı/sekmesini kapatmak açık transaction'ları geri alabi
 Kaydedilmemiş metinler için uyarıları okuyun. Risk uyarısı tam SQL güvenlik
 denetimi değildir; çalıştıracağınız SQL'i her zaman inceleyin.
 
+TABLO VE VIEW SQL KODU
+Gezginde tablo veya view üzerinde sağ tıklayın. CREATE SQL kodunu aç veya
+Düzenleme SQL kodunu aç (ALTER) seçeneği kodu ilgili veritabanında yeni sorgu
+sekmesinde açar. Menüye basmak SQL'i çalıştırmaz; inceleyip F5 ile siz çalıştırırsınız.
+View için sunucudaki tanım, CREATE veya ALTER başlığı ve kayıtlı ANSI ayarlarıyla
+açılır. Şifreli veya yetki nedeniyle okunamayan tanımlar için açıklama gösterilir.
+Tablo CREATE: kolonlar, identity, computed ve PK/UNIQUE/DEFAULT/CHECK/FK kısıtları
+üretilir. Bu tam kopyalama betiği değildir: bağımsız indeksler, trigger, izinler,
+fiziksel ve özel tablo seçenekleri dahil değildir. Veri içermez. Kullanıcı tipleri,
+şemalar ve başvurulan tablolar hedefte bulunmalıdır. FILESTREAM/tipli XML desteklenmez.
+Tablo ALTER: mevcut kolon tiplerine göre yorumlu ALTER COLUMN ve ADD şablonları
+açılır. İlgili satırı düzenleyip yorum işaretini kaldırın; bağımlılıkları inceleyin.
+Tablo tanımı için VIEW DEFINITION yetkisi gerekir; uygulama kendisi yetki vermez.
+
 ATTACH
 Önce MDF/NDF/LDF dosyalarının bağımsız yedeğini alın. Tüm veri ve log dosyalarını
 ekleyin. Varsayılan kopyalarla çalışma seçeneği orijinalleri korur. Hedef klasörü

@@ -51,3 +51,12 @@ Computer Use düğme/klavye robotu iki başlangıç denemesinde `windows sandbox
 `TestResults/Release/debug-build.log`, `release-build.log`, `all-tests-final.txt`, `dist-probe.txt`, `temp-probe.txt`. Final formlar 1300×700 ve 1850×1000 pencerelerde, sırasıyla 1366×768 ve 1920×1080 ekranlara sığacak biçimde incelendi; 28 PNG `TestResults/Release` altındadır. Uzun ad/yollar için metin alanı ve tablo kaydırma/kopyalama davranışı korunur.
 
 Son durumda test DB: **0**; TestResults altında operasyonel MDF/NDF/LDF/BAK: **0**; yeni fixture CSV/geçici ayar/log artığı: **0**. Ayrı oluşturulan `%TEMP%` paket kopyaları temizlendi. Görseller/raporlar ve SQL Server'ın otomatik msdb geçmişi korunur. Mevcut kullanıcı ayarları/logları uygulamanın amaçlanan LocalAppData konumunda kalır; bunlar dağıtım paketinde değildir. ACL veya SQL hizmeti yapılandırması değiştirilmedi.
+
+## 29 Aralık 2026 — tablo/view SQL erişimi
+
+- Son tam regresyon: 132 başarılı, 0 başarısız (mevcut 126 + yeni 6). Debug/Release: 0 hata, 0 uyarı.
+- Yeni çevrimdışı kontrol: view başlığında CREATE/ALTER/CREATE OR ALTER, yorumlar, kaçış ve yeniden adlandırma.
+- Yeni gerçek SQL Server 2019 Windows Authentication kontrolleri: tablo CREATE roundtrip ve kolon/kısıt eşliği; yorumlu ALTER şablonları; view CREATE/ALTER/yeniden adlandırma ve ANSI ayarları; şifreli/eksik nesne ve iptal; gerçek WinForms ağacında Tag/menü görünürlüğü ve doğru veritabanında yürütülmemiş yeni sekmeler.
+- WinForms kontrolü C# test düzeneğiyle programatik olarak yapıldı; fiziksel sağ tık otomasyonu değildir. Yeni entegrasyon testleri sadece TpSqlManager_Test_Script_ veritabanında çalıştı. Son tüm test DB sayısı: 0.
+- Gerçek SQL Server 2008 R2 ve diğer motor sürümleri, başarılı SQL Authentication, ayrı kısıtlı kullanıcıyla VIEW DEFINITION reddi test edilmedi. Kullanılan katalog alanları SQL Server 2008 R2 uyumludur; kaynak incelemesi gerçek sürüm testi sayılmaz.
+- Paket: 4 dosya; 5/5 SHA-256 eşleşti. EXE 419.840, ZIP 172.869 bayt. Ayrıntılar REPORT_OBJECT_SQL.md; yerel ayrıntılı çıktı TestResults/script-regression.log.

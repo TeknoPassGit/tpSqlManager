@@ -21,14 +21,14 @@ namespace TpSqlManager.Forms
                 {
                     var objects = await databaseService.GetObjectsAsync(session, folder.Database, folder.Kind, token);
                     token.ThrowIfCancellationRequested(); node.Nodes.Clear();
-                    foreach (var item in objects) node.Nodes.Add(new TreeNode(item.ToString()));
+                    foreach (var item in objects) node.Nodes.Add(new TreeNode(item.ToString()) { Tag = item });
                     node.Expand();
                 });
                 return;
             }
             var table = node.Tag as TableInfo;
             var database = FindDatabase(node);
-            if (table == null || database == null) return;
+            if (table == null || table.Kind != "U" || database == null) return;
             await RunAsync(async token =>
             {
                 var columns = await databaseService.GetColumnsAsync(session, database.Name, table, token);
@@ -50,24 +50,39 @@ namespace TpSqlManager.Forms
             {
                 string action = pair[1]; menu.Items.Add(pair[0], null, async (s, e) => await TableActionAsync(action));
             }
+            var createItem = menu.Items.Add("CREATE SQL kodunu aç", null, async (s, e) => await ObjectScriptAsync(false));
+            var editItem = menu.Items.Add("Düzenleme SQL kodunu aç (ALTER)", null, async (s, e) => await ObjectScriptAsync(true));
             var detachItem = menu.Items.Add("Detach…", null, (s, e) => OpenDetach());
             var backupItem = menu.Items.Add("Yedek Al…", null, (s, e) => OpenBackup());
             var propertiesItem = menu.Items.Add("Özellikler…", null, (s, e) => OpenProperties());
             var healthItem = menu.Items.Add("Veritabanı Bütünlük Kontrolü…", null, (s, e) => OpenHealth());
             menu.Opening += (s, e) =>
             {
-                bool table = explorer.SelectedNode?.Tag is TableInfo;
+                var selectedObject = explorer.SelectedNode?.Tag as TableInfo;
+                bool table = selectedObject != null && selectedObject.Kind == "U";
+                bool scriptable = selectedObject != null && (selectedObject.Kind == "U" || selectedObject.Kind == "V");
                 var database = explorer.SelectedNode?.Tag as DatabaseInfo;
-                foreach (ToolStripItem item in menu.Items) item.Visible = item == propertiesItem || item == healthItem ? database != null : item == detachItem ? database != null && !database.IsSystem : item == backupItem ? database != null && database.Name != "tempdb" && database.State == "ONLINE" : table;
-                e.Cancel = session == null || busy || managementDialogOpen || (!table && database == null);
+                foreach (ToolStripItem item in menu.Items) item.Visible = item == createItem || item == editItem ? scriptable : item == propertiesItem || item == healthItem ? database != null : item == detachItem ? database != null && !database.IsSystem : item == backupItem ? database != null && database.Name != "tempdb" && database.State == "ONLINE" : table;
+                e.Cancel = session == null || busy || managementDialogOpen || (!scriptable && database == null);
             };
             explorer.ContextMenuStrip = menu;
             explorer.NodeMouseClick += (s, e) => { if (e.Button == MouseButtons.Right) explorer.SelectedNode = e.Node; };
         }
+        private async Task ObjectScriptAsync(bool edit)
+        {
+            var node = explorer.SelectedNode; var item = node?.Tag as TableInfo; var database = FindDatabase(node);
+            if (item == null || database == null || session == null || busy || managementDialogOpen) return;
+            await RunAsync(async token =>
+            {
+                string sql = await new ObjectScriptService().BuildAsync(session, database.Name, item, edit, token);
+                token.ThrowIfCancellationRequested();
+                NewQuery(sql, database.Name);
+            });
+        }
         private async Task TableActionAsync(string action)
         {
             var node = explorer.SelectedNode; var table = node?.Tag as TableInfo; var database = FindDatabase(node);
-            if (table == null || database == null || session == null || busy) return;
+            if (table == null || table.Kind != "U" || database == null || session == null || busy) return;
             if (action == "COPY") { try { Clipboard.SetText(QueryTemplateService.FullName(table)); } catch (Exception error) { ShowMessage(error.Message); } return; }
             QueryDocument document = null;
             await RunAsync(async token =>
